@@ -1,0 +1,55 @@
+// Oyun içerikleri
+export const WORDS=['elma','kedi','köpek','ev','güneş','ay','yıldız','araba','bisiklet','uçak','gemi','tren','ağaç','çiçek','balık','kuş','kelebek','şemsiye','gözlük','saat','telefon','kalp','pizza','dondurma','pasta','kahve','çay','bardak','çatal','kaşık','top','gitar','piyano','davul','kitap','kalem','makas','anahtar','kapı','pencere','yatak','sandalye','masa','lamba','mum','hediye','balon','taç','yüzük','şapka','ayakkabı','çorap','tişört','elbise','çanta','bavul','harita','pusula','dağ','deniz','dalga','ada','kum','yağmur','bulut','şimşek','kar','kardan adam','gökkuşağı','ateş','çadır','kamp','balina','köpekbalığı','ahtapot','yengeç','kaplumbağa','tavşan','fil','zürafa','aslan','penguen','baykuş','arı','örümcek','yılan','fare','inek','tavuk','yumurta','ekmek','peynir','muz','çilek','karpuz','limon','havuç','mısır','hamburger','patlamış mısır','robot','roket','uzaylı','hayalet','prenses','korsan','şövalye','kale','köprü','fener','saat kulesi','salıncak','kaydırak','uçurtma','kartopu','tatil','düğün','doğum günü','sinema','fotoğraf makinesi','televizyon','kulaklık','mikrofon','bilgisayar','robot süpürge','diş fırçası','ayna','duş','havlu','yastık','battaniye','kumsal','plaj topu','yelkenli','denizaltı','helikopter','otobüs','taksi','trafik ışığı','kaykay','paten','futbol','basketbol','satranç','zar','kart','bulmaca'];
+
+// "Beni ne kadar tanıyorsun?" — biri kendi cevabını verir, diğeri tahmin eder
+export const ABOUT=[
+ ['En sevdiğim mevsim hangisi?',['İlkbahar','Yaz','Sonbahar','Kış']],
+ ['Tatilde nereyi tercih ederim?',['Deniz kenarı','Dağ evi','Büyük şehir','Evde dinlenmek']],
+ ['Sabah ilk ne yaparım?',['Telefona bakarım','Kahve/çay içerim','Duşa girerim','5 dakika daha uyurum']],
+ ['En sevdiğim yemek türü?',['Ev yemeği','Fast food','Deniz ürünleri','Tatlı her şey']],
+ ['Bir film seçecek olsam?',['Komedi','Romantik','Korku/gerilim','Bilim kurgu']],
+ ['Kızgınken ne yaparım?',['Susarım','Hemen konuşurum','Yürüyüşe çıkarım','Bir şey yerim']],
+ ['Hangi süper güç benim olurdu?',['Uçmak','Görünmezlik','Zaman yolculuğu','Akıl okumak']],
+ ['Hafta sonu ideal planım?',['Evde dizi','Dışarıda gezmek','Arkadaşlarla buluşmak','Uyumak']],
+ ['En çok hangi hayvanı severim?',['Kedi','Köpek','Kuş','Hiçbiri']],
+ ['Hediyede neyi daha çok severim?',['Sürpriz eşya','Birlikte deneyim','El yapımı bir şey','Çiçek/çikolata']],
+ ['Hangi içeceği seçerim?',['Kahve','Çay','Meyve suyu','Gazlı içecek']],
+ ['Telefonumda en çok ne yaparım?',['Mesajlaşırım','Sosyal medya','Oyun','Müzik/podcast']],
+ ['Sabah insanı mıyım gece insanı mı?',['Kesin sabah','Biraz sabah','Biraz gece','Kesin gece']],
+ ['Bir restoranda ne sipariş ederim?',['Hep aynı şeyi','Yeni bir şey denerim','Karşımdakinin seçtiğini','Garsona sorarım']],
+ ['En çok hangi duygu bana uyar?',['Neşeli','Sakin','Heyecanlı','Düşünceli']],
+ ['Hangi müzik türünü dinlerim?',['Pop','Rock','Türk müziği / türkü','Rap / hip-hop']],
+ ['Piyangodan para çıksa ilk ne yaparım?',['Ev alırım','Dünyayı gezerim','Biriktiririm','Aileme dağıtırım']],
+ ['Bir partide ben…',['Dans pistindeyim','Mutfaktayım','Köşede sohbetteyim','Erken kaçarım']],
+ ['En büyük korkum hangisine yakın?',['Yükseklik','Böcekler','Karanlık','Yalnız kalmak']],
+ ['Hangi renk beni anlatır?',['Kırmızı','Mavi','Yeşil','Siyah']],
+ ['Bir günlüğüne olmak istediğim kişi?',['Ünlü bir sanatçı','Bir bilim insanı','Bir sporcu','Bir çocuk']],
+ ['Dizi izlerken ben…',['Tek bölüm yeter','Bir sezon bitiririm','Hep uyuyakalırım','Telefona bakarım']],
+ ['İlk buluşmada en önemli şey?',['Sohbet','Gülmek','Mekân','Görünüş']],
+ ['Yağmurlu bir günde ne yaparım?',['Battaniye + film','Yağmurda yürürüm','Kitap okurum','Uyurum']],
+ ['Hangi tatlı benim?',['Baklava','Sütlaç','Çikolatalı pasta','Dondurma']],
+ ['Stresliyken ne bana iyi gelir?',['Müzik','Spor','Konuşmak','Uyumak']],
+ ['Hangi şehirde yaşamak isterdim?',['İstanbul','Paris','Tokyo','Küçük bir sahil kasabası']],
+ ['En çok hangi konuda geç kalırım?',['Sabah kalkmak','Buluşmalar','Mesajlara cevap','Hiç geç kalmam']],
+ ['Beni en çok ne güldürür?',['Saçma videolar','Espriler','Yaşanan komik anlar','Kendi hâllerim']],
+ ['Kahvaltıda olmazsa olmazım?',['Peynir','Yumurta','Simit/poğaça','Kahvaltı yapmam']],
+ ['Bir yetenek kazanacak olsam?',['Enstrüman çalmak','Yeni bir dil','Yemek yapmak','Dans etmek']],
+ ['Yolculukta ben…',['Uyurum','Müzik dinlerim','Sohbet ederim','Manzaraya bakarım']],
+ ['Mesajlarda en çok ne kullanırım?',['Emoji','Sesli mesaj','Uzun yazılar','Tek kelime']],
+ ['Doğum günümde ne isterim?',['Büyük parti','Sakin bir akşam yemeği','Sürpriz','Hiç hatırlanmasın']],
+ ['Hangisini asla yemem?',['Sakatat','Acı','Deniz ürünü','Hepsini yerim']]];
+
+// "Hangisini seçerdin?"
+export const WYR=[
+ ['Hep yaz olsun','Hep kış olsun'],['Denizde tatil','Dağda tatil'],['Uçabilmek','Görünmez olabilmek'],['Geçmişe gitmek','Geleceğe gitmek'],
+ ['Kedi sahibi olmak','Köpek sahibi olmak'],['Sabah erken kalkmak','Gece geç yatmak'],['Ömür boyu pizza','Ömür boyu döner'],['Şehirde yaşamak','Köyde yaşamak'],
+ ['Hiç internet olmasın','Hiç müzik olmasın'],['Çok zengin ama yalnız','Orta hâlli ama sevdiklerinle'],['Film izlemek','Dizi izlemek'],['Kahve','Çay'],
+ ['Sürpriz parti','Sakin bir doğum günü'],['Yağmurlu gün','Karlı gün'],['Kitabı okumak','Filmini izlemek'],['Tatlı','Tuzlu'],
+ ['Dünyayı gezmek','Hayalindeki evde yaşamak'],['Hayvanlarla konuşmak','Tüm dilleri bilmek'],['Ünlü olmak','Çok zengin olmak'],['Kamp yapmak','Otelde kalmak'],
+ ['Erken gelen bahar','Uzun süren sonbahar'],['Dans etmek','Şarkı söylemek'],['Plan yapmak','Anlık yaşamak'],['Korku filmi','Romantik komedi'],
+ ['Uzay yolculuğu','Denizaltı yolculuğu'],['Kahvaltı','Akşam yemeği'],['Büyük bir ev','Küçük ama manzaralı ev'],['Mesaj atmak','Aramak'],
+ ['Hep doğruyu söylemek zorunda kalmak','Hiç konuşamamak'],['Sinemada film','Evde film'],['Lunapark','Müze'],['Bisiklet','Paten'],
+ ['Gün doğumu','Gün batımı'],['Kırmızı','Mavi'],['Dondurma','Pasta'],['Sürpriz yapmak','Sürpriz görmek'],
+ ['Bir gün kedi olmak','Bir gün kuş olmak'],['Hiç uyumamak','Hiç acıkmamak'],['Fotoğraf çekmek','Fotoğrafta olmak'],['Kar topu savaşı','Su savaşı'],
+ ['Yemek yapmak','Bulaşık yıkamak'],['Paris','Tokyo'],['Gece yürüyüşü','Sabah koşusu'],['Masal kahramanı','Süper kahraman'],
+ ['Eski şarkılar','Yeni şarkılar'],['Bütün gün yatakta','Bütün gün dışarıda'],['Piknik','Restoran'],['Çiçek almak','Çikolata almak']];

@@ -5,6 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const other=w=>w==='h'?'g':'h';
 const pickN=(arr,n,used=[])=>{const pool=arr.map((_,i)=>i).filter(i=>!used.includes(i));const out=[];while(out.length<n&&pool.length)out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);return out};
 const trLow=s=>String(s).toLocaleLowerCase('tr-TR').trim().replace(/\s+/g,' ');
+const WIN=(v,w)=>w===v.me?'Kazandın, helal aşgım!':esc(v.name(w))+' kazandı. Helal aşgım!';
 const turnLine=(v,turn,extra='')=>`<p class="turn ${turn===v.me?'mine':''}">${turn===v.me?'Sıra sende'+extra:esc(v.name(turn))+' oynuyor…'}</p>`;
 
 // ---------------- XOX ----------------
@@ -17,7 +18,7 @@ const xox={id:'xox',name:'XOX',desc:'Klasik üçte üç. Her turda başlayan de�
     if(a.k==='again'&&(gs.win||gs.draw)){const f=other(gs.first);return {...xox.init(),turn:f,first:f}}
     return gs},
   view(root,gs,v){const sym=w=>w==='h'?'X':'O';
-    root.innerHTML=`${gs.win?`<p class="turn big ${gs.win===v.me?'mine':''}">${gs.win===v.me?'Kazandın!':esc(v.name(gs.win))+' kazandı'}</p>`:gs.draw?'<p class="turn big">Berabere</p>':turnLine(v,gs.turn,` (${sym(v.me)})`)}
+    root.innerHTML=`${gs.win?`<p class="turn big ${gs.win===v.me?'mine':''}">${WIN(v,gs.win)}</p>`:gs.draw?'<p class="turn big">Berabere</p>':turnLine(v,gs.turn,` (${sym(v.me)})`)}
      <div class="xox">${gs.b.map((c,i)=>`<button class="cell ${c?'p'+c:''} ${gs.line&&gs.line.includes(i)?'wl':''}" data-i="${i}" aria-label="Kare ${i+1}" ${c||gs.win||gs.draw||gs.turn!==v.me?'disabled':''}>${c?sym(c):''}</button>`).join('')}</div>
      ${gs.win||gs.draw?'<div class="center"><button class="btn pri" data-again>Yeni tur</button></div>':''}`;
     root.querySelectorAll('.cell').forEach(b=>b.onclick=()=>v.act({k:'move',i:+b.dataset.i}));
@@ -34,7 +35,7 @@ const c4={id:'c4',name:'Dört Bağlantı',desc:'Taşları sütunlara bırak, dö
     if(a.k==='again'&&(gs.win||gs.draw)){const f=other(gs.first);return {...c4.init(),turn:f,first:f}}
     return gs},
   view(root,gs,v){const my=!gs.win&&!gs.draw&&gs.turn===v.me;
-    root.innerHTML=`${gs.win?`<p class="turn big ${gs.win===v.me?'mine':''}">${gs.win===v.me?'Kazandın!':esc(v.name(gs.win))+' kazandı'}</p>`:gs.draw?'<p class="turn big">Berabere</p>':turnLine(v,gs.turn,'')}
+    root.innerHTML=`${gs.win?`<p class="turn big ${gs.win===v.me?'mine':''}">${WIN(v,gs.win)}</p>`:gs.draw?'<p class="turn big">Berabere</p>':turnLine(v,gs.turn,'')}
      <div class="c4-legend"><span><i class="disc ph"></i>${esc(v.name('h'))}</span><span><i class="disc pg"></i>${esc(v.name('g'))}</span></div>
      <div class="c4 ${my?'live':''}">${Array.from({length:C},(_,c)=>`<button class="col" data-c="${c}" aria-label="Sütun ${c+1}" ${my&&!gs.b[c]?'':'disabled'}>${Array.from({length:R},(_,r)=>{const x=gs.b[r*C+c];return `<i class="slot ${x?'p'+x:''} ${gs.line&&gs.line.includes(r*C+c)?'wl':''} ${gs.last===r*C+c?'last':''}"></i>`}).join('')}</button>`).join('')}</div>
      ${gs.win||gs.draw?'<div class="center"><button class="btn pri" data-again>Yeni tur</button></div>':''}`;
@@ -56,7 +57,7 @@ const rps={id:'rps',name:'Taş Kağıt Makas',desc:'İkiniz aynı anda seçin. 3
   view(root,gs,v){const L=gs.last,o=v.other;
     root.innerHTML=`<div class="score-row"><span>${esc(v.name(v.me))} <b>${gs.wins[v.me]}</b></span><span class="muted">ilk 3 alan kazanır</span><span><b>${gs.wins[o]}</b> ${esc(v.name(o))}</span></div>
      ${L?`<div class="rps-show"><div>${ico(L[v.me])}<small>Sen</small></div><b>${L.w?L.w===v.me?'Bu el senin!':'Bu el '+esc(v.name(L.w))+'\'nin':'Berabere'}</b><div>${ico(L[o])}<small>${esc(v.name(o))}</small></div></div>`:''}
-     ${gs.done?`<p class="turn big ${gs.done===v.me?'mine':''}">${gs.done===v.me?'Oyunu kazandın!':esc(v.name(gs.done))+' kazandı'}</p><div class="center"><button class="btn pri" data-again>Yeniden oyna</button></div>`:
+     ${gs.done?`<p class="turn big ${gs.done===v.me?'mine':''}">${WIN(v,gs.done)}</p><div class="center"><button class="btn pri" data-again>Yeniden oyna</button></div>`:
       `<p class="turn">${gs.pick[v.me]?'Seçimin yapıldı. '+(gs.pick[o]?'':esc(v.name(o))+' bekleniyor…'):(gs.pick[o]?esc(v.name(o))+' seçti, sıra sende!':'Seçimini yap')}</p>
       <div class="rps">${Object.keys(RPS).map(k=>`<button class="rps-b ${gs.pick[v.me]===k?'on':''}" data-v="${k}" ${gs.pick[v.me]?'disabled':''}>${ico(k)}<span>${RPS[k]}</span></button>`).join('')}</div>`}`;
     root.querySelectorAll('.rps-b').forEach(b=>b.onclick=()=>v.act({k:'pick',v:b.dataset.v}));
@@ -98,7 +99,7 @@ const draw={id:'draw',name:'Çiz & Tahmin',desc:'Biri çizer, diğeri tahmin ede
       const f=bottom.querySelector('form');if(f){f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input');if(i.value.trim())v.act({k:'guess',text:i.value});i.value='';i.focus()};if(document.activeElement===document.body)f.querySelector('input').focus()}
       const gv=bottom.querySelector('[data-give]');if(gv)gv.onclick=()=>v.act({k:'giveup'})}
     else{info.innerHTML=`Kelime: <b class="word">${esc(gs.word)}</b>`;over.hidden=true;
-      bottom.innerHTML=`<p class="turn big ${gs.result==='ok'?'mine':''}">${gs.result==='ok'?'Bildi! Tahmin eden +2, çizen +1':gs.result==='sure'?'Süre doldu':'Pas geçildi'}</p><div class="center"><button class="btn pri" data-next>Sıradaki tur (roller değişir)</button></div>`;
+      bottom.innerHTML=`<p class="turn big ${gs.result==='ok'?'mine':''}">${gs.result==='ok'?'Bildi, helal aşgım! Tahmin eden +2, çizen +1':gs.result==='sure'?'Süre doldu':'Pas geçildi'}</p><div class="center"><button class="btn pri" data-next>Sıradaki tur (roller değişir)</button></div>`;
       bottom.querySelector('[data-next]').onclick=()=>v.act({k:'next'})}
     clearInterval(root._tm);const tEl=root.querySelector('#dTime');const upd=()=>{if(gs.phase!=='draw'){tEl.textContent='';return}const s=Math.max(0,Math.ceil((gs.endsAt-v.now())/1000));tEl.textContent=s+' sn';tEl.classList.toggle('low',s<=10)};upd();root._tm=setInterval(upd,500);
   },
@@ -135,7 +136,7 @@ const chain={id:'chain',name:'Kelime Zinciri',desc:'Kelimeyi bir öncekinin son 
   tick:(gs,now)=>gs.started&&!gs.lost&&now>gs.endsAt,
   view(root,gs,v){const prev=gs.words[gs.words.length-1],L=lastLetter(prev.w).toLocaleUpperCase('tr-TR'),my=gs.turn===v.me&&!gs.lost;
     root.innerHTML=`<div class="chain-head"><div>Son kelime<b>${esc(prev.w)}</b></div><div class="letter" aria-label="Başlaması gereken harf">${esc(L)}</div><div class="timer" id="cTime"></div></div>
-     ${gs.lost?`<p class="turn big ${gs.lost!==v.me?'mine':''}">${gs.lost===v.me?'Süren doldu, bu tur '+esc(v.name(v.other))+'\'nin':'Kazandın! '+esc(v.name(gs.lost))+' kelime bulamadı'}</p><div class="center"><button class="btn pri" data-again>Yeni zincir</button></div>`:turnLine(v,gs.turn,`: "${esc(L)}" ile başlayan bir kelime yaz`)}
+     ${gs.lost?`<p class="turn big ${gs.lost!==v.me?'mine':''}">${gs.lost===v.me?'Süren doldu. '+WIN(v,v.other):WIN(v,v.me)+' '+esc(v.name(gs.lost))+' kelime bulamadı.'}</p><div class="center"><button class="btn pri" data-again>Yeni zincir</button></div>`:turnLine(v,gs.turn,`: "${esc(L)}" ile başlayan bir kelime yaz`)}
      ${my?`<form class="row guess-f"><label class="vh" for="wIn">Kelimen</label><input id="wIn" autocomplete="off" maxlength="30" placeholder="${esc(L)}…"><button class="btn pri">Gönder</button></form>`:''}
      ${gs.msg?`<p class="note">${esc(gs.msg)}</p>`:''}
      ${!gs.lost&&prev.who&&prev.who!==v.me?`<div class="row"><button class="btn sm" data-obj>İtiraz et: "${esc(prev.w)}" gerçek bir kelime değil</button></div>`:''}
@@ -163,7 +164,7 @@ const about={id:'about',name:'Beni Ne Kadar Tanıyorsun?',desc:'Biri kendi cevab
     root.innerHTML=`<p class="muted">Soru ${gs.round} / ${ABOUT_N}</p><p class="q-sub">${title}</p><h2 class="q">${esc(q.replace(/^/,''))}</h2>
      <div class="opts">${opts.map((x,i)=>{let cls='';if(gs.reveal){if(i===gs.ans[gs.subject])cls='truth';if(i===gs.ans[other(gs.subject)]&&gs.ans.h!==gs.ans.g)cls+=' wrongp'}else if(gs.ans[v.me]===i)cls='on';
        return `<button class="opt ${cls}" data-v="${i}" ${gs.reveal||gs.ans[v.me]!=null?'disabled':''}>${esc(x)}${gs.reveal&&i===gs.ans[gs.subject]?'<small>gerçek cevap</small>':''}${gs.reveal&&i===gs.ans[other(gs.subject)]&&gs.ans.h!==gs.ans.g?'<small>tahmin</small>':''}</button>`}).join('')}</div>
-     ${gs.reveal?`<p class="turn big ${gs.ans.h===gs.ans.g?'mine':''}">${(()=>{const gu=other(gs.subject),hit=gs.ans.h===gs.ans.g;return gu===v.me?(hit?'Bildin! ♥':'Bilemedin'):(hit?esc(v.name(gu))+' bildi! ♥':esc(v.name(gu))+' bilemedi')})()}</p><div class="center"><button class="btn pri" data-next>${gs.round>=ABOUT_N?'Sonucu gör':'Sonraki soru'}</button></div>`:
+     ${gs.reveal?`<p class="turn big ${gs.ans.h===gs.ans.g?'mine':''}">${(()=>{const gu=other(gs.subject),hit=gs.ans.h===gs.ans.g;return gu===v.me?(hit?'Bildin, helal aşgım! ♥':'Bilemedin'):(hit?esc(v.name(gu))+' bildi, helal aşgım! ♥':esc(v.name(gu))+' bilemedi')})()}</p><div class="center"><button class="btn pri" data-next>${gs.round>=ABOUT_N?'Sonucu gör':'Sonraki soru'}</button></div>`:
       `<p class="turn">${gs.ans[v.me]!=null?(gs.ans[o]!=null?'':esc(v.name(o))+' bekleniyor…'):(gs.ans[o]!=null?esc(v.name(o))+' cevapladı, sıra sende':'')}</p>`}
      <p class="muted sm">Tanıma skoru: sen ${gs.hits[v.me]}/${gs.asked[v.me]} · ${esc(v.name(o))} ${gs.hits[o]}/${gs.asked[o]}</p>`;
     root.querySelectorAll('.opt').forEach(b=>b.onclick=()=>v.act({k:'answer',v:+b.dataset.v}));
@@ -180,7 +181,7 @@ const wyr={id:'wyr',name:'Hangisini Seçerdin?',desc:'İkiniz aynı anda seçin,
     root.innerHTML=`<div class="uyum"><span>Uyum</span><div class="meter"><i style="width:${pct}%"></i></div><b>%${pct}</b><small class="muted">${gs.same}/${gs.total}</small></div>
      <h2 class="q center-t">Hangisini seçerdin?</h2>
      <div class="wyr">${[A,B].map((x,i)=>`<button class="wy ${!gs.reveal&&gs.pick[v.me]===i?'on':''} ${gs.reveal?'rv':''}" data-v="${i}" ${gs.reveal||gs.pick[v.me]!=null?'disabled':''}><span>${esc(x)}</span>${gs.reveal?`<small>${[gs.pick[v.me]===i?'Sen':'',gs.pick[o]===i?esc(v.name(o)):''].filter(Boolean).join(' + ')||'&nbsp;'}</small>`:''}</button>`).join('<b class="or">ya da</b>')}</div>
-     ${gs.reveal?`<p class="turn big ${gs.pick.h===gs.pick.g?'mine':''}">${gs.pick.h===gs.pick.g?'Aynı seçim! ♥':'Farklı seçtiniz'}</p><div class="center"><button class="btn pri" data-next>Sonraki</button></div>`:
+     ${gs.reveal?`<p class="turn big ${gs.pick.h===gs.pick.g?'mine':''}">${gs.pick.h===gs.pick.g?'Aynı seçim, aşgım! ♥':'Farklı seçtiniz'}</p><div class="center"><button class="btn pri" data-next>Sonraki</button></div>`:
       `<p class="turn">${gs.pick[v.me]!=null?(gs.pick[o]!=null?'':esc(v.name(o))+' bekleniyor…'):(gs.pick[o]!=null?esc(v.name(o))+' seçti, sıra sende':'İkiniz de seçin')}</p>`}`;
     root.querySelectorAll('.wy').forEach(b=>b.onclick=()=>v.act({k:'pick',v:+b.dataset.v}));
     const n=root.querySelector('[data-next]');if(n)n.onclick=()=>v.act({k:'next'})}};

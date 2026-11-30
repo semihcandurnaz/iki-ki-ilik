@@ -1,6 +1,6 @@
-# İkimiz
+# Aşgım
 
-İki kişinin kendi telefonlarından **aynı anda** oynayabileceği oyunlar.
+Semih ve Gökçe için: iki kişinin kendi telefonlarından **aynı anda** oynayabileceği oyunlar. Kazanınca "Helal aşgım!"
 
 **Yapımcı:** Semih Can Durnaz
 

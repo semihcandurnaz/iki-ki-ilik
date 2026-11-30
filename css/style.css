@@ -139,3 +139,24 @@ input{font:inherit;font-size:16px;min-height:48px;border-radius:14px;border:1px 
  .code{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* kişiler ve kutlama */
+.whoami{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{font:600 18px Fredoka,sans-serif;display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 16px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.pick .av{width:44px;height:44px;font-size:20px;border:0;margin:0}
+.pick.on{border-color:var(--h);background:var(--soft)}
+.celeb{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 55%,transparent);overflow:hidden;animation:cf .25s ease-out}
+.celeb-in{background:var(--card);border-radius:26px;padding:26px 30px;text-align:center;box-shadow:0 20px 60px -20px rgba(229,72,77,.6);display:grid;gap:6px;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.celeb-in b{font:700 clamp(34px,10vw,52px)/1 Fredoka,sans-serif;color:var(--h)}
+.celeb-in span{color:var(--mute);font-weight:600}
+.celeb i{position:absolute;bottom:-40px;left:var(--x);width:26px;height:26px;transform:scale(var(--s));animation:up 2.2s ease-out var(--d) forwards;opacity:0;
+ background:var(--h);clip-path:path('M13 24C13 24 1 16.5 1 8.5A6 6 0 0 1 13 5.5 6 6 0 0 1 25 8.5C25 16.5 13 24 13 24Z')}
+.celeb i:nth-child(odd){background:var(--g)}
+@keyframes up{0%{opacity:0;transform:translateY(0) scale(var(--s))}15%{opacity:1}100%{opacity:0;transform:translateY(-105vh) scale(var(--s)) rotate(25deg)}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes cf{from{opacity:0}}
+
+.share{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:440px;margin:6px auto 0}
+.btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.btn.ig{background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888);border:0;color:#fff}
+@media(max-width:420px){.share{grid-template-columns:1fr}}

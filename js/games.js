@@ -55,7 +55,7 @@ const rps={id:'rps',name:'Taş Kağıt Makas',desc:'İkiniz aynı anda seçin. 3
     if(a.k==='again'&&gs.done)return rps.init();
     return gs},
   view(root,gs,v){const L=gs.last,o=v.other;
-    root.innerHTML=`<div class="score-row"><span>${esc(v.name(v.me))} <b>${gs.wins[v.me]}</b></span><span class="muted">ilk 3 alan kazanır</span><span><b>${gs.wins[o]}</b> ${esc(v.name(o))}</span></div>
+    root.innerHTML=`<div class="score-row"><span>${esc(v.name(v.me))} <b class="c${v.me}">${gs.wins[v.me]}</b></span><span class="muted">ilk 3 alan kazanır</span><span><b class="c${o}">${gs.wins[o]}</b> ${esc(v.name(o))}</span></div>
      ${L?`<div class="rps-show"><div>${ico(L[v.me])}<small>Sen</small></div><b>${L.w?L.w===v.me?'Bu el senin!':'Bu el '+esc(v.name(L.w))+'\'nin':'Berabere'}</b><div>${ico(L[o])}<small>${esc(v.name(o))}</small></div></div>`:''}
      ${gs.done?`<p class="turn big ${gs.done===v.me?'mine':''}">${WIN(v,gs.done)}</p><div class="center"><button class="btn pri" data-again>Yeniden oyna</button></div>`:
       `<p class="turn">${gs.pick[v.me]?'Seçimin yapıldı. '+(gs.pick[o]?'':esc(v.name(o))+' bekleniyor…'):(gs.pick[o]?esc(v.name(o))+' seçti, sıra sende!':'Seçimini yap')}</p>

@@ -48,6 +48,7 @@ const qsCode=new URLSearchParams(location.search).get('oda');
 function shareURL(){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('oda',N.net.code);if(N.net.mode==='yerel')u.searchParams.set('yerel','1');return u.toString()}
 
 function render(){
+  document.documentElement.classList.toggle('swap',!!(L&&L.names&&L.names.h==='Gökçe'));
   if(screen==='home')return home();
   if(!N.net.connected&&!L?.names?.g&&me==='h')return waiting();
   if(me==='g'&&!L)return connecting();
@@ -107,7 +108,7 @@ function game(){
   const g=G(L.game),o=me==='h'?'g':'h',tl=L.tally[g.id]||{h:0,g:0};
   let root=$('#gameRoot');
   if(lastGame!==g.id||!root){celebReady=lastGame===g.id&&!!root;if(root)clearInterval(root._tm);lastGame=g.id;
-    shell(`<section class="game-h"><button class="btn sm" id="back">← Oyunlar</button><h1>${esc(g.name)}</h1><div class="gscore"><span>Sen <b id="sMe">${tl[me]}</b></span><span><b id="sO">${tl[o]}</b> ${esc(name(o))}</span></div></section><section class="card game" id="gameRoot"></section>`);
+    shell(`<section class="game-h"><button class="btn sm" id="back">← Oyunlar</button><h1>${esc(g.name)}</h1><div class="gscore"><span>Sen <b id="sMe" class="c${me}">${tl[me]}</b></span><span><b id="sO" class="c${o}">${tl[o]}</b> ${esc(name(o))}</span></div></section><section class="card game" id="gameRoot"></section>`);
     root=$('#gameRoot');$('#back').onclick=()=>act({k:'__lobby'})}
   else{$('#sMe').textContent=tl[me];$('#sO').textContent=tl[o]}
   g.view(root,L.gs,{me,other:o,name,act,send:N.send,now});

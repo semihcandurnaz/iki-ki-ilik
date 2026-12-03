@@ -1,0 +1,17 @@
+{
+  "name": "asgim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aşgım: iki kişi, iki telefon, aynı anda oynanan oyunlar",
+  "scripts": {
+    "www": "rm -rf www && mkdir www && cp -r index.html gizlilik.html manifest.webmanifest css js icons www/"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.0.0"
+  }
+}

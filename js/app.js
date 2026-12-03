@@ -10,10 +10,12 @@ const G=id=>GAMES.find(g=>g.id===id);
 let me=null;                         // 'h' (oda sahibi) | 'g' (katılan)
 let L=null;                          // ortak durum: {names, game, gs, score, tally, ver}
 let offset=0;                        // host saati - yerel saat
-const PEOPLE=['Semih','Gökçe'];
-const myName=()=>store.get('name','');
-const partnerOf=n=>n===PEOPLE[0]?PEOPLE[1]:n===PEOPLE[1]?PEOPLE[0]:'Partnerin';
-const name=w=>(L&&L.names[w])||(w===me?myName()||'Sen':partnerOf(myName()));
+// Uygulama (Android/iOS) içinde sayfa https://localhost'tan açılır; davet linki herkesin açabileceği web adresine gitmeli.
+const PUBLIC_URL='https://semihcandurnaz.github.io/iki-ki-ilik/';
+const IN_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const cleanName=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,20);
+const myName=()=>cleanName(store.get('name',''));
+const name=w=>(L&&L.names[w])||(w===me?myName()||'Sen':'Partnerin');
 const now=()=>Date.now()+(me==='g'?offset:0);
 
 // ---------- host tarafı ----------
@@ -45,10 +47,9 @@ N.onStatus(()=>render());
 // ---------- ekranlar ----------
 let screen='home',err='',busy=false;
 const qsCode=new URLSearchParams(location.search).get('oda');
-function shareURL(){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('oda',N.net.code);if(N.net.mode==='yerel')u.searchParams.set('yerel','1');return u.toString()}
+function shareURL(){const u=new URL(IN_APP?PUBLIC_URL:location.href);u.search='';u.hash='';u.searchParams.set('oda',N.net.code);if(N.net.mode==='yerel')u.searchParams.set('yerel','1');return u.toString()}
 
 function render(){
-  document.documentElement.classList.toggle('swap',!!(L&&L.names&&L.names.h==='Gökçe'));
   if(screen==='home')return home();
   if(!N.net.connected&&!L?.names?.g&&me==='h')return waiting();
   if(me==='g'&&!L)return connecting();
@@ -60,21 +61,20 @@ function shell(inner,{back=false}={}){
   app.innerHTML=`<header class="top"><a class="logo" href="./" aria-label="Ana sayfa"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27s-11-6.6-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 27 13c0 7.4-11 14-11 14z"/></svg><span>Aşgım</span></a>
     ${me?`<div class="who"><span class="dot ${conn?'on':''}"></span>${conn?`${esc(name('h'))} & ${esc(name('g'))}`:'bağlantı yok'}<span class="code">Oda ${esc(N.net.code)}</span></div>`:''}</header>
    ${me&&!conn&&L&&L.names.g?`<div class="banner">Bağlantı koptu. ${me==='g'?'<button class="btn sm" id="rejoin">Yeniden bağlan</button>':'Partnerin aynı kodla tekrar katılabilir.'}</div>`:''}
-   <main class="wrap">${inner}</main><footer class="foot">Aşgım · Yapımcı: <b>Semih Can Durnaz</b></footer>`;
+   <main class="wrap">${inner}</main><footer class="foot">Aşgım · Yapımcı: <b>Semih Can Durnaz</b> · <a href="gizlilik.html">Gizlilik</a></footer>`;
   const rj=$('#rejoin');if(rj)rj.onclick=()=>N.rejoin();
 }
 function home(){
-  shell(`<section class="hero"><h1>Semih & Gökçe</h1><p class="lead">Sadece ikimiz için oyunlar. Aynı anda, kendi telefonlarımızdan oynuyoruz: biri oda kurar, diğeri gelen linke dokunur.</p></section>
+  shell(`<section class="hero"><h1>İki kişi, iki telefon, tek oyun</h1><p class="lead">Sevgilinle, arkadaşınla ya da kardeşinle aynı anda, kendi telefonlarınızdan oynayın. Biriniz oda kurar, diğeri gelen linke dokunur. Üyelik yok.</p></section>
    <section class="card">
-    <p class="lbl">Sen kimsin?</p><div class="whoami" role="group" aria-label="Sen kimsin?">${PEOPLE.map(p=>`<button class="pick ${myName()===p?'on':''}" data-p="${p}" aria-pressed="${myName()===p}"><span class="av ${p===PEOPLE[0]?'ah':'ag'}">${p[0]}</span>Ben ${p}</button>`).join('')}</div>
+    <label class="lbl" for="nm">Adın</label><input id="nm" class="name-in" maxlength="20" autocomplete="given-name" placeholder="Partnerin seni bu adla görecek" value="${esc(myName())}">
     ${qsCode?`<p class="note">Sana <b>${esc(qsCode)}</b> kodlu bir oda daveti geldi.</p><button class="btn pri big" id="jq">Odaya katıl</button>`:''}
     <div class="two"><div><h2>Oda kur</h2><p class="muted">Kod oluşur, partnerine gönderirsin.</p><button class="btn ${qsCode?'':'pri'} big" id="mk" ${busy?'disabled':''}>Oda oluştur</button></div>
      <div><h2>Odaya katıl</h2><form id="jf" class="row"><label class="vh" for="cd">Oda kodu</label><input id="cd" maxlength="5" placeholder="KOD" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em"><button class="btn" ${busy?'disabled':''}>Katıl</button></form></div></div>
     ${err?`<p class="err" role="alert">${esc(err)}</p>`:''}
    </section>
    <section class="games-pre">${GROUPS.map(([t,ids])=>`<div><h3>${t}</h3><ul>${ids.map(id=>`<li>${esc(G(id).name)}</li>`).join('')}</ul></div>`).join('')}</section>`);
-  app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{store.set('name',b.dataset.p);err='';home()});
-  const need=()=>{if(!PEOPLE.includes(myName())){err='Önce kim olduğunu seç.';home();return false}return true};
+  const need=()=>{const n=cleanName($('#nm').value);if(!n){err='Önce adını yaz.';home();$('#nm').focus();return false}store.set('name',n);return true};
   $('#mk').onclick=async()=>{if(!need())return;busy=true;err='';me='h';hostInit();
     for(let i=0;i<4;i++){try{await N.host(N.newCode());break}catch(e){if(e.kod!=='dolu'){fail(e);return}}}
     busy=false;screen='room';render()};
@@ -86,12 +86,12 @@ function home(){
 function fail(e){busy=false;me=null;L=null;screen='home';err=e.kod==='lib'?'Bağlantı bileşeni yüklenemedi. Sayfayı yenile; sorun sürerse farklı bir tarayıcı dene.':e.kod==='yok'?'Bu kodla açık bir oda bulunamadı. Kodu kontrol et; oda sahibinin sayfası açık olmalı.':e.kod==='ag'?'Bağlantı sunucusuna ulaşılamadı. İnternetini kontrol edip tekrar dene.':'Bağlantı kurulamadı, tekrar dene.';render()}
 function waiting(){const url=shareURL(),msg=`Aşgım, oyun oynayalım mı? Oda kodu: ${N.net.code}\n${url}`;
   shell(`<section class="card center-t"><p class="muted">Oda kodun</p><div class="bigcode">${esc(N.net.code)}</div>
-    <p>Bu kodu ya da linki ${esc(partnerOf(myName())==='Partnerin'?'partnerine':partnerOf(myName())+'\'ye')} gönder. O katıldığında oyunlar açılacak.</p>
+    <p>Bu kodu ya da linki partnerine gönder. Uygulaması yoksa link tarayıcıda açılır. O katıldığında oyunlar açılacak.</p>
     <div class="share"><a class="btn pri wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp ile gönder</a><button class="btn ig" id="ig">Instagram'dan gönder</button>${navigator.share?'<button class="btn" id="sh">Paylaş…</button>':''}<button class="btn" id="cp">Linki kopyala</button></div><p class="muted sm" id="shNote"></p>
-    <p class="link-t">${esc(url)}</p><p class="muted sm">${N.net.mode==='yerel'?'Yerel test modu: aynı tarayıcıda ikinci bir sekmede açın.':'Bu sayfayı açık tut; kapatırsan oda kapanır.'}</p><div class="pulse" aria-hidden="true"></div><p class="muted">${esc(partnerOf(myName()))} bekleniyor…</p></section>`);
+    <p class="link-t">${esc(url)}</p><p class="muted sm">${N.net.mode==='yerel'?'Yerel test modu: aynı tarayıcıda ikinci bir sekmede açın.':'Bu sayfayı açık tut; kapatırsan oda kapanır.'}</p><div class="pulse" aria-hidden="true"></div><p class="muted">Partnerin bekleniyor…</p></section>`);
   const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
   $('#cp').onclick=async()=>{$('#cp').textContent=await copy(url)?'Kopyalandı':'Kopyalanamadı, linki elle seç'};
-  $('#ig').onclick=async()=>{const ok=await copy(msg);$('#shNote').textContent=ok?'Mesaj kopyalandı. Instagram açılınca Gökçe\'yle sohbetinize yapıştırıp gönder.':'Kopyalanamadı; aşağıdaki linki elle kopyalayıp Instagram\'dan gönder.';
+  $('#ig').onclick=async()=>{const ok=await copy(msg);$('#shNote').textContent=ok?'Mesaj kopyalandı. Instagram açılınca partnerinle sohbetinize yapıştırıp gönder.':'Kopyalanamadı; aşağıdaki linki elle kopyalayıp Instagram\'dan gönder.';
     setTimeout(()=>{location.href='https://www.instagram.com/direct/inbox/'},ok?700:1800)};
   const sh=$('#sh');if(sh)sh.onclick=async()=>{try{await navigator.share({title:'Aşgım',text:msg.split('\n')[0],url})}catch(e){}};
 }

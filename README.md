@@ -1,6 +1,6 @@
 # Aşgım
 
-Semih ve Gökçe için: iki kişinin kendi telefonlarından **aynı anda** oynayabileceği oyunlar. Kazanınca "Helal aşgım!"
+İki kişinin kendi telefonlarından **aynı anda** oynayabileceği oyunlar. Kazanınca "Helal aşgım!" Web'de ve Android uygulaması olarak çalışır.
 
 **Yapımcı:** Semih Can Durnaz
 
@@ -28,3 +28,16 @@ Aynı tarayıcıda iki sekmeyle denemek için adrese `?yerel=1` ekleyin (Broadca
 ```bash
 python3 -m http.server 8000   # http://localhost:8000/?yerel=1
 ```
+
+## Android uygulaması
+
+Uygulama [Capacitor](https://capacitorjs.com/) ile aynı web dosyalarından üretilir. `android/` klasörü depoda tutulmaz; GitHub Actions (`.github/workflows/android.yml`) her gönderimde onu baştan oluşturur ve iki dosya çıkarır:
+
+- `Asgim-test.apk`: telefona doğrudan kurup denemek için
+- `Asgim-playstore.aab`: Play Console'a yüklemek için (imzalı)
+
+Dosyalar Actions sekmesindeki çalışmanın altında **Asgim-android** adıyla indirilir. AAB'nin imzalanması için depo ayarlarında (Settings → Secrets and variables → Actions) iki gizli değer gerekir: `ANDROID_KEYSTORE_BASE64` ve `ANDROID_KEYSTORE_PASSWORD`. Anahtar dosyasını kaybetmeyin; her güncelleme aynı anahtarla imzalanmalıdır.
+
+Uygulama içinden gönderilen davet linkleri web adresine (`semihcandurnaz.github.io/iki-ki-ilik`) gider; partnerin uygulaması yoksa tarayıcıdan oynar.
+
+Mağaza görselleri ve metinleri `magaza/` klasöründedir. Gizlilik politikası: `gizlilik.html`.

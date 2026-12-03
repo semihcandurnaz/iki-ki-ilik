@@ -1,0 +1,8 @@
+{
+  "appId": "com.semihcandurnaz.asgim",
+  "appName": "Aşgım",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#fff0f6"
+  }
+}

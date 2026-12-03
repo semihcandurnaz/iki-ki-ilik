@@ -1,0 +1,68 @@
+name: Android uygulaması
+
+on:
+  push:
+    branches: [main, uygulama]
+  workflow_dispatch:
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Paketleri kur
+        run: npm install
+
+      - name: Web dosyalarını hazırla
+        run: npm run www
+
+      - name: Android projesini oluştur
+        run: |
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#ec4899' --splashBackgroundColor '#fff0f6'
+          npx cap sync android
+
+      - name: Sürüm numarası ve dikey ekran
+        run: |
+          VC=$(( 100 + ${{ github.run_number }} ))
+          sed -i "s/versionCode [0-9]*/versionCode $VC/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"1.0.$VC\"/" android/app/build.gradle
+          sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          grep -n "versionCode\|versionName\|targetSdk" android/app/build.gradle android/variables.gradle || true
+
+      - name: Derle (test APK + mağaza AAB)
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug bundleRelease
+
+      - name: AAB'yi imzala
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p cikti
+          cp android/app/build/outputs/apk/debug/app-debug.apk cikti/Asgim-test.apk
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > upload.jks
+            jarsigner -keystore upload.jks -storepass "$KS_PASS" -keypass "$KS_PASS" \
+              -signedjar cikti/Asgim-playstore.aab \
+              android/app/build/outputs/bundle/release/app-release.aab upload
+            rm upload.jks
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 tanımlı değil; AAB imzasız."
+            cp android/app/build/outputs/bundle/release/app-release.aab cikti/Asgim-imzasiz.aab
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Asgim-android
+          path: cikti/

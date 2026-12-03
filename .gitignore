@@ -3,3 +3,5 @@ www/
 android/
 *.jks
 *.keystore
+ios/
+*.p8

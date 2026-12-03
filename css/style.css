@@ -166,3 +166,17 @@ input{font:inherit;font-size:16px;min-height:48px;border-radius:14px;border:1px 
 .name-in{width:100%;font:600 18px Inter,sans-serif;min-height:52px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:6px}
 .name-in:focus{outline:none;border-color:var(--pri)}
 .foot a{color:var(--mute)}
+/* Çiz & Tahmin: hız puanı */
+.speed{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 4px;font-size:13px;color:var(--mute)}
+.speed i{font:700 15px Fredoka,sans-serif;font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--mute);transition:all .2s}
+.speed i.on{background:var(--pri);color:#fff;transform:scale(1.15)}.speed i.gone{opacity:.35;text-decoration:line-through}
+.near{text-align:center;font-weight:700;color:var(--pri-d);margin:6px 0}
+.guesses li.nr{box-shadow:inset 0 0 0 2px var(--pri);color:var(--pri-d)}
+.gain{display:flex;justify-content:center;gap:14px;margin:8px 0}.gain span{background:var(--soft);border-radius:16px;padding:10px 16px;display:grid;justify-items:center;font-size:13px;color:var(--mute)}
+.gain b{font:700 28px Fredoka,sans-serif;color:var(--pri)}
+/* Beni ne kadar tanıyorsun: soru sayısı */
+.nset{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0}
+.nset .btn{min-width:54px;padding-left:12px;padding-right:12px;font-size:18px}
+.streak{text-align:center;font-weight:700;color:var(--pri-d);margin:4px 0}
+.tier{text-align:center;font:600 18px Fredoka,sans-serif;margin:12px 0 4px}
+.aprog{display:grid;gap:6px;margin-bottom:6px}

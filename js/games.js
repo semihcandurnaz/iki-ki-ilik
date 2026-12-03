@@ -65,16 +65,30 @@ const rps={id:'rps',name:'Taş Kağıt Makas',desc:'İkiniz aynı anda seçin. 3
 
 // ---------------- ÇİZ & TAHMİN ----------------
 const DRAW_MS=80000;
-const mask=w=>w.split('').map(c=>c===' '?'  ':'_').join(' ');
-const draw={id:'draw',name:'Çiz & Tahmin',desc:'Biri çizer, diğeri tahmin eder. 80 saniye, sırayla.',
-  init:()=>({phase:'choose',drawer:'h',choices:pickN(WORDS,3).map(i=>WORDS[i]),word:null,endsAt:0,guesses:[],round:1,used:[],result:null}),
+// Hız puanı: kalan süreye göre. İlk 20 sn 5, 40 sn'ye kadar 4, 60 sn'ye kadar 3, sonrası 2 puan. Çizen, tahmin edenin yarısını (yukarı yuvarlanır) alır.
+export const speedPts=left=>left<=0?1:1+Math.ceil(Math.min(1,left/DRAW_MS)*4);
+// İpuçları: 40 sn kala ilk harf, 20 sn kala bir harf daha açılır.
+const HINT_AT=[40000,20000];
+const hintsOpen=(gs,now)=>HINT_AT.filter(t=>gs.endsAt-now<=t).length;
+const mask=(w,open=[])=>w.split('').map((c,i)=>c===' '?'  ':open.includes(i)?c.toLocaleUpperCase('tr-TR'):'_').join(' ');
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+const plain=s=>trLow(s).replace(/[çğıöşüâîû]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u'}[c]));
+const pickHints=w=>{const idx=w.split('').map((c,i)=>c===' '?-1:i).filter(i=>i>0);return [0,idx.length?idx[Math.floor(Math.random()*idx.length)]:0]};
+const draw={id:'draw',name:'Çiz & Tahmin',desc:'Biri çizer, diğeri tahmin eder. Ne kadar hızlı bilirsen o kadar çok puan!',
+  init:()=>({phase:'choose',drawer:'h',choices:pickN(WORDS,3).map(i=>WORDS[i]),word:null,endsAt:0,guesses:[],round:1,used:[],result:null,hints:[0,0],gain:null,best:null}),
   reduce(gs,a,who,ctx){const g=other(gs.drawer);
-    if(a.k==='choose'&&gs.phase==='choose'&&who===gs.drawer&&gs.choices.includes(a.w)){gs.word=a.w;gs.phase='draw';gs.endsAt=ctx.now()+DRAW_MS;gs.guesses=[];gs.used.push(a.w)}
-    else if(a.k==='guess'&&gs.phase==='draw'&&who===g){const t=String(a.text||'').slice(0,40);if(!t.trim())return gs;const ok=trLow(t)===trLow(gs.word);gs.guesses.push({t,ok});gs.guesses=gs.guesses.slice(-8);
-      if(ok){gs.phase='reveal';gs.result='ok';ctx.award(g,2);ctx.award(gs.drawer,1)}}
+    if(a.k==='choose'&&gs.phase==='choose'&&who===gs.drawer&&gs.choices.includes(a.w)){gs.word=a.w;gs.phase='draw';gs.endsAt=ctx.now()+DRAW_MS;gs.guesses=[];gs.used.push(a.w);gs.hints=pickHints(a.w);gs.gain=null}
+    else if(a.k==='guess'&&gs.phase==='draw'&&who===g){const t=String(a.text||'').slice(0,40);if(!t.trim())return gs;
+      const ok=trLow(t)===trLow(gs.word)||plain(t)===plain(gs.word);
+      const near=!ok&&gs.word.length>=3&&lev(plain(t),plain(gs.word))<=1;
+      gs.guesses.push({t,ok,near});gs.guesses=gs.guesses.slice(-8);
+      if(ok){const left=Math.max(0,gs.endsAt-ctx.now()),secs=Math.max(1,Math.round((DRAW_MS-left)/1000)),gp=speedPts(left),dp=Math.ceil(gp/2);
+        gs.phase='reveal';gs.result='ok';gs.gain={g:gp,d:dp,secs,who:g};ctx.award(g,gp);ctx.award(gs.drawer,dp);
+        if(!gs.best||secs<gs.best.secs){gs.best={secs,who:g,word:gs.word};gs.gain.record=true}}}
     else if(a.k==='giveup'&&gs.phase==='draw'){gs.phase='reveal';gs.result='pas'}
     else if(a.k==='tick'&&gs.phase==='draw'&&ctx.now()>gs.endsAt){gs.phase='reveal';gs.result='sure'}
-    else if(a.k==='next'&&gs.phase==='reveal'){gs.drawer=g;gs.phase='choose';gs.round++;gs.word=null;gs.guesses=[];gs.result=null;const pool=WORDS.filter(w=>!gs.used.includes(w));gs.choices=pickN(pool,3).map(i=>pool[i])}
+    else if(a.k==='next'&&gs.phase==='reveal'){gs.drawer=g;gs.phase='choose';gs.round++;gs.word=null;gs.guesses=[];gs.result=null;gs.gain=null;const pool=WORDS.filter(w=>!gs.used.includes(w));gs.choices=pickN(pool,3).map(i=>pool[i])}
     return gs},
   tick:(gs,now)=>gs.phase==='draw'&&now>gs.endsAt,
   view(root,gs,v){
@@ -94,14 +108,20 @@ const draw={id:'draw',name:'Çiz & Tahmin',desc:'Biri çizer, diğeri tahmin ede
     if(gs.phase==='choose'){info.innerHTML=`<b>Tur ${gs.round}</b> · çizen: ${esc(v.name(gs.drawer))}`;
       over.innerHTML=drawer?`<p>Çizeceğin kelimeyi seç</p><div class="row center">${gs.choices.map(w=>`<button class="btn pri" data-w2="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:`<p>${esc(v.name(gs.drawer))} bir kelime seçiyor…</p>`;
       over.querySelectorAll('[data-w2]').forEach(b=>b.onclick=()=>v.act({k:'choose',w:b.dataset.w2}));bottom.innerHTML=''}
-    else if(gs.phase==='draw'){info.innerHTML=drawer?`Çiz: <b class="word">${esc(gs.word)}</b>`:`Tahmin et: <span class="mask">${mask(gs.word)}</span> <small class="muted">(${gs.word.replace(/ /g,'').length} harf)</small>`;
-      bottom.innerHTML=`<ul class="guesses">${gs.guesses.map(x=>`<li class="${x.ok?'ok':''}">${esc(x.t)}</li>`).join('')}</ul>`+(drawer?'<div class="row"><button class="btn sm" data-give>Pas geç</button></div>':`<form class="row guess-f"><label class="vh" for="gIn">Tahminin</label><input id="gIn" autocomplete="off" maxlength="40" placeholder="Tahminini yaz"><button class="btn pri">Tahmin et</button></form>`);
+    else if(gs.phase==='draw'){const lastG=gs.guesses[gs.guesses.length-1];
+      info.innerHTML=drawer?`Çiz: <b class="word">${esc(gs.word)}</b>`:`Tahmin et: <span class="mask" id="dMask">${esc(mask(gs.word,gs.hints.slice(0,hintsOpen(gs,v.now()))))}</span> <small class="muted">(${gs.word.replace(/ /g,'').length} harf)</small>`;
+      bottom.innerHTML=`<div class="speed" id="dSpeed"></div>${lastG&&lastG.near?`<p class="near" role="status">${drawer?esc(v.name(other(gs.drawer)))+' çok yaklaştı!':'Çok yakın! Bir harfi kontrol et.'}</p>`:''}<ul class="guesses">${gs.guesses.map(x=>`<li class="${x.ok?'ok':x.near?'nr':''}">${esc(x.t)}</li>`).join('')}</ul>`+(drawer?'<div class="row"><button class="btn sm" data-give>Pas geç</button></div>':`<form class="row guess-f"><label class="vh" for="gIn">Tahminin</label><input id="gIn" autocomplete="off" maxlength="40" placeholder="Tahminini yaz"><button class="btn pri">Tahmin et</button></form>`);
       const f=bottom.querySelector('form');if(f){f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input');if(i.value.trim())v.act({k:'guess',text:i.value});i.value='';i.focus()};if(document.activeElement===document.body)f.querySelector('input').focus()}
       const gv=bottom.querySelector('[data-give]');if(gv)gv.onclick=()=>v.act({k:'giveup'})}
     else{info.innerHTML=`Kelime: <b class="word">${esc(gs.word)}</b>`;over.hidden=true;
-      bottom.innerHTML=`<p class="turn big ${gs.result==='ok'?'mine':''}">${gs.result==='ok'?'Bildi, helal aşgım! Tahmin eden +2, çizen +1':gs.result==='sure'?'Süre doldu':'Pas geçildi'}</p><div class="center"><button class="btn pri" data-next>Sıradaki tur (roller değişir)</button></div>`;
+      const G2=gs.gain;
+      bottom.innerHTML=`<p class="turn big ${gs.result==='ok'?'mine':''}">${gs.result==='ok'?(G2.who===me?`${G2.secs} saniyede bildin, helal aşgım!`:esc(v.name(G2.who))+` ${G2.secs} saniyede bildi, helal aşgım!`):gs.result==='sure'?'Süre doldu':'Pas geçildi'}</p>
+       ${gs.result==='ok'?`<div class="gain"><span><b>+${G2.g}</b>${G2.who===me?'sana':esc(v.name(G2.who))}</span><span><b>+${G2.d}</b>${gs.drawer===me?'sana (çizen)':esc(v.name(gs.drawer))+' (çizen)'}</span></div>${G2.record&&gs.round>1?'<p class="muted center-t">Bu oyunun en hızlı tahmini!</p>':''}`:''}
+       ${gs.best?`<p class="muted sm center-t">Rekor: ${esc(gs.best.who===me?'sen':v.name(gs.best.who))}, "${esc(gs.best.word)}" ${gs.best.secs} sn</p>`:''}<div class="center"><button class="btn pri" data-next>Sıradaki tur (roller değişir)</button></div>`;
       bottom.querySelector('[data-next]').onclick=()=>v.act({k:'next'})}
-    clearInterval(root._tm);const tEl=root.querySelector('#dTime');const upd=()=>{if(gs.phase!=='draw'){tEl.textContent='';return}const s=Math.max(0,Math.ceil((gs.endsAt-v.now())/1000));tEl.textContent=s+' sn';tEl.classList.toggle('low',s<=10)};upd();root._tm=setInterval(upd,500);
+    clearInterval(root._tm);const tEl=root.querySelector('#dTime');const upd=()=>{if(gs.phase!=='draw'){tEl.textContent='';return}const left=gs.endsAt-v.now(),s=Math.max(0,Math.ceil(left/1000));tEl.textContent=s+' sn';tEl.classList.toggle('low',s<=10);
+      const sp=root.querySelector('#dSpeed');if(sp){const p=speedPts(Math.max(0,left));sp.innerHTML=`<span>Şimdi bilirse</span>${[5,4,3,2].map(n=>`<i class="${n===p?'on':''} ${n>p?'gone':''}">${n}</i>`).join('')}<span>puan</span>`}
+      const mk=root.querySelector('#dMask');if(mk){const t=mask(gs.word,gs.hints.slice(0,hintsOpen(gs,v.now())));if(mk.textContent!==t)mk.textContent=t}};upd();root._tm=setInterval(upd,500);
   },
   onMsg(root,m,gs){if(m.t!=='ink'||!root._ink)return;if(String(m.r)!==String(gs.round))return;if(m.clear)root._clear();else root._ink(m.s)}};
 function setupCanvas(root,v){const cv=root.querySelector('#cv'),x=cv.getContext('2d');x.lineCap='round';x.lineJoin='round';
@@ -147,24 +167,39 @@ const chain={id:'chain',name:'Kelime Zinciri',desc:'Kelimeyi bir öncekinin son 
     clearInterval(root._tm);const t=root.querySelector('#cTime');const upd=()=>{if(!gs.started||gs.lost){t.textContent=gs.started?'':'süre ilk kelimeyle başlar';return}const s=Math.max(0,Math.ceil((gs.endsAt-v.now())/1000));t.textContent=s+' sn';t.classList.toggle('low',s<=5)};upd();root._tm=setInterval(upd,300)}};
 
 // ---------------- BENİ NE KADAR TANIYORSUN ----------------
-const ABOUT_N=10;
-const about={id:'about',name:'Beni Ne Kadar Tanıyorsun?',desc:'Biri kendi cevabını verir, diğeri onu tahmin eder. 10 soru, sırayla.',
-  init:()=>({round:1,subject:'h',q:pickN(ABOUT,1)[0],ans:{h:null,g:null},reveal:false,used:[],hits:{h:0,g:0},asked:{h:0,g:0},done:false}),
+export const ABOUT_COUNTS=[5,10,15,20,30];
+const TIERS=[[90,'Ruh eşi seviyesi! Birbirinizi ezbere biliyorsunuz.'],[70,'Çok iyi tanıyorsunuz, helal aşgım!'],[50,'Fena değil, ama keşfedecek çok şey var.'],[25,'Daha çok sohbet lazım, bu akşam konuşun!'],[0,'Yeni tanışmış gibisiniz… tekrar oynayın!']];
+const tier=p=>TIERS.find(([m])=>p>=m)[1];
+const about={id:'about',name:'Beni Ne Kadar Tanıyorsun?',desc:'Biri kendi cevabını verir, diğeri tahmin eder. 5 ile 30 soru arasında seç.',
+  init:(n=null)=>({phase:n?'play':'setup',n:n||10,round:1,subject:'h',q:pickN(ABOUT,1)[0],ans:{h:null,g:null},reveal:false,used:[],hits:{h:0,g:0},asked:{h:0,g:0},streak:{h:0,g:0},bestStreak:{h:0,g:0},done:false}),
   reduce(gs,a,who,ctx){
-    if(a.k==='answer'&&!gs.reveal&&gs.ans[who]==null&&a.v>=0&&a.v<4){gs.ans[who]=a.v;
-      if(gs.ans.h!=null&&gs.ans.g!=null){gs.reveal=true;const gu=other(gs.subject);gs.asked[gu]++;if(gs.ans.h===gs.ans.g){gs.hits[gu]++;ctx.award(gu,1)}}}
-    else if(a.k==='next'&&gs.reveal){gs.used.push(gs.q);if(gs.round>=ABOUT_N){gs.done=true;return gs}gs.round++;gs.subject=other(gs.subject);gs.q=pickN(ABOUT,1,gs.used)[0];gs.ans={h:null,g:null};gs.reveal=false}
+    if(gs.phase==='setup'){if(a.k==='start'&&ABOUT_COUNTS.includes(a.n))return about.init(Math.min(a.n,ABOUT.length));return gs}
+    if(a.k==='answer'&&!gs.reveal&&!gs.done&&gs.ans[who]==null&&a.v>=0&&a.v<4){gs.ans[who]=a.v;
+      if(gs.ans.h!=null&&gs.ans.g!=null){gs.reveal=true;const gu=other(gs.subject);gs.asked[gu]++;
+        if(gs.ans.h===gs.ans.g){gs.hits[gu]++;gs.streak[gu]++;gs.bestStreak[gu]=Math.max(gs.bestStreak[gu],gs.streak[gu]);
+          // seri bonusu: üst üste 3. doğrudan itibaren +1 ekstra
+          ctx.award(gu,gs.streak[gu]>=3?2:1)}else gs.streak[gu]=0}}
+    else if(a.k==='next'&&gs.reveal){gs.used.push(gs.q);if(gs.round>=gs.n){gs.done=true;return gs}gs.round++;gs.subject=other(gs.subject);gs.q=pickN(ABOUT,1,gs.used)[0];gs.ans={h:null,g:null};gs.reveal=false}
     else if(a.k==='again'&&gs.done)return about.init();
     return gs},
-  view(root,gs,v){const [q,opts]=ABOUT[gs.q],subj=gs.subject===v.me,o=v.other;
-    if(gs.done){const pct=w=>gs.asked[w]?Math.round(100*gs.hits[w]/gs.asked[w]):0;
-      root.innerHTML=`<p class="turn big">Sonuç</p><div class="match-res"><div><b>%${pct(v.me)}</b><span>Senin ${esc(v.name(o))}'yi tanıma oranın</span></div><div><b>%${pct(o)}</b><span>${esc(v.name(o))}'nin seni tanıma oranı</span></div></div><div class="center"><button class="btn pri" data-again>Yeniden oyna</button></div>`;
+  view(root,gs,v){const o=v.other;
+    if(gs.phase==='setup'){
+      root.innerHTML=`<h2 class="q center-t">Kaç soru olsun?</h2><p class="muted center-t">Sorular sırayla ikinize sorulur: biri kendi cevabını verir, diğeri tahmin eder. Havuzda ${ABOUT.length} farklı soru var.</p>
+       <div class="nset">${ABOUT_COUNTS.map(n=>`<button class="btn ${n===10?'pri':''}" data-n="${n}">${n}</button>`).join('')}</div>
+       <p class="muted sm center-t">Üst üste 3 doğru bilirsen her doğru 2 puan.</p>`;
+      root.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>v.act({k:'start',n:+b.dataset.n}));return}
+    const [q,opts]=ABOUT[gs.q],subj=gs.subject===v.me;
+    const pct=w=>gs.asked[w]?Math.round(100*gs.hits[w]/gs.asked[w]):0;
+    if(gs.done){const avg=Math.round((pct('h')+pct('g'))/2);
+      root.innerHTML=`<p class="turn big">Sonuç · ${gs.n} soru</p><div class="match-res"><div><b>%${pct(v.me)}</b><span>Senin ${esc(v.name(o))}'yi tanıma oranın</span></div><div><b>%${pct(o)}</b><span>${esc(v.name(o))}'nin seni tanıma oranı</span></div></div>
+       <p class="tier">${tier(avg)}</p><p class="muted sm center-t">En uzun seri: sen ${gs.bestStreak[v.me]} · ${esc(v.name(o))} ${gs.bestStreak[o]}</p><div class="center"><button class="btn pri" data-again>Yeniden oyna</button></div>`;
       root.querySelector('[data-again]').onclick=()=>v.act({k:'again'});return}
     const title=subj?`Senin hakkında: kendi cevabını seç`:`${esc(v.name(gs.subject))} ne cevap verdi? Tahmin et`;
-    root.innerHTML=`<p class="muted">Soru ${gs.round} / ${ABOUT_N}</p><p class="q-sub">${title}</p><h2 class="q">${esc(q.replace(/^/,''))}</h2>
-     <div class="opts">${opts.map((x,i)=>{let cls='';if(gs.reveal){if(i===gs.ans[gs.subject])cls='truth';if(i===gs.ans[other(gs.subject)]&&gs.ans.h!==gs.ans.g)cls+=' wrongp'}else if(gs.ans[v.me]===i)cls='on';
-       return `<button class="opt ${cls}" data-v="${i}" ${gs.reveal||gs.ans[v.me]!=null?'disabled':''}>${esc(x)}${gs.reveal&&i===gs.ans[gs.subject]?'<small>gerçek cevap</small>':''}${gs.reveal&&i===gs.ans[other(gs.subject)]&&gs.ans.h!==gs.ans.g?'<small>tahmin</small>':''}</button>`}).join('')}</div>
-     ${gs.reveal?`<p class="turn big ${gs.ans.h===gs.ans.g?'mine':''}">${(()=>{const gu=other(gs.subject),hit=gs.ans.h===gs.ans.g;return gu===v.me?(hit?'Bildin, helal aşgım! ♥':'Bilemedin'):(hit?esc(v.name(gu))+' bildi, helal aşgım! ♥':esc(v.name(gu))+' bilemedi')})()}</p><div class="center"><button class="btn pri" data-next>${gs.round>=ABOUT_N?'Sonucu gör':'Sonraki soru'}</button></div>`:
+    const gu=other(gs.subject),hit=gs.reveal&&gs.ans.h===gs.ans.g,st=gs.streak[gu];
+    root.innerHTML=`<div class="aprog"><p class="muted">Soru ${gs.round} / ${gs.n}</p><div class="meter"><i style="width:${Math.round(100*(gs.round-(gs.reveal?0:1))/gs.n)}%"></i></div></div><p class="q-sub">${title}</p><h2 class="q">${esc(q)}</h2>
+     <div class="opts">${opts.map((x,i)=>{let cls='';if(gs.reveal){if(i===gs.ans[gs.subject])cls='truth';if(i===gs.ans[gu]&&!hit)cls+=' wrongp'}else if(gs.ans[v.me]===i)cls='on';
+       return `<button class="opt ${cls}" data-v="${i}" ${gs.reveal||gs.ans[v.me]!=null?'disabled':''}>${esc(x)}${gs.reveal&&i===gs.ans[gs.subject]?'<small>gerçek cevap</small>':''}${gs.reveal&&i===gs.ans[gu]&&!hit?'<small>tahmin</small>':''}</button>`}).join('')}</div>
+     ${gs.reveal?`<p class="turn big ${hit?'mine':''}">${gu===v.me?(hit?'Bildin, helal aşgım! ♥':'Bilemedin'):(hit?esc(v.name(gu))+' bildi, helal aşgım! ♥':esc(v.name(gu))+' bilemedi')}</p>${hit&&st>=3?`<p class="streak">${st} doğru üst üste! Bu soru 2 puan</p>`:''}<div class="center"><button class="btn pri" data-next>${gs.round>=gs.n?'Sonucu gör':'Sonraki soru'}</button></div>`:
       `<p class="turn">${gs.ans[v.me]!=null?(gs.ans[o]!=null?'':esc(v.name(o))+' bekleniyor…'):(gs.ans[o]!=null?esc(v.name(o))+' cevapladı, sıra sende':'')}</p>`}
      <p class="muted sm">Tanıma skoru: sen ${gs.hits[v.me]}/${gs.asked[v.me]} · ${esc(v.name(o))} ${gs.hits[o]}/${gs.asked[o]}</p>`;
     root.querySelectorAll('.opt').forEach(b=>b.onclick=()=>v.act({k:'answer',v:+b.dataset.v}));

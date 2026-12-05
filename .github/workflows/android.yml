@@ -36,7 +36,7 @@ jobs:
         run: |
           VC=$(( 100 + ${{ github.run_number }} ))
           sed -i "s/versionCode [0-9]*/versionCode $VC/" android/app/build.gradle
-          sed -i "s/versionName \"[^\"]*\"/versionName \"1.2.$VC\"/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"1.3.$VC\"/" android/app/build.gradle
           sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
           grep -n "versionCode\|versionName\|targetSdk" android/app/build.gradle android/variables.gradle || true
 

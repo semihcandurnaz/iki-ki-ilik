@@ -8,16 +8,16 @@ Aşgım: Çift Oyunları
 - App Store: İki telefon, tek oyun
 
 ## Uzun açıklama
-Aşgım, iki kişinin birlikte oynadığı oyunlar uygulamasıdır. İster iki telefondan aynı anda (biriniz oda kurar, diğeri gelen linke dokunur), ister tek telefonda sırayla oynayın. Üyelik yok, reklam yok.
+Aşgım, iki kişinin birlikte oynadığı oyunlar uygulamasıdır. İster iki telefondan aynı anda (biriniz oda kurar, diğeri gelen linke dokunur), ister tek telefonda sırayla oynayın. Bir kez birlikte oynadığınız kişi arkadaş listenize eklenir; sonra tek dokunuşla davet edersiniz. Üyelik yok, reklam yok.
 
 Oyunlar:
-• Çiz & Tahmin: Biri çizer, diğeri tahmin eder. Kolay, orta ya da zor kelime seç; zor kelime iki kat puan! Ne kadar hızlı bilirsen o kadar çok puan. Takılınca harf ipucu açılır.
+• Çiz & Tahmin: Biri çizer, diğeri tahmin eder. Kolay, orta ya da zor kelime seç; zor kelime 3 puan! Hızlı bilirseniz ikinize bonus. Takılınca harf ipucu açılır.
 • Beni Ne Kadar Tanıyorsun?: 7 kategoride 179 soru (aşk ve ilişki, günlük hayat, yemek, hayaller, kişilik, çocukluk anıları, komik sorular). Biri kendi cevabını verir, diğeri tahmin eder. Sonunda tanıma yüzdenizi görün.
 • Hangisini Seçerdin?: 4 kategoride 120'den fazla ikilem, aynı anda seçin, uyumunuzu ölçün.
-• Kelime Zinciri: Son harfle başla, 20 saniyen var. Uzun kelimeler daha çok puan.
+• Kelime Zinciri: Son harfle başla, 20 saniyen var. Süresi dolan kaybeder.
 • XOX, Dört Bağlantı, Taş Kağıt Makas
 
-Puan, seviye ve rozetler: Her oyunda puan kazanın, seriler bonus getirir. "Yeni tanışan"dan "Aşgım ötesi"ne 10 seviye ve 10 rozet sizi bekliyor.
+Puan, seviye ve rozetler: Kazanan 1 puan alır, seriler bonus getirir. "Yeni tanışan"dan "Aşgım ötesi"ne 10 seviye ve 10 rozet sizi bekliyor.
 
 Kazanınca: "Helal aşgım!"
 

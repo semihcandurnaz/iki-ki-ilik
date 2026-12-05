@@ -6,24 +6,24 @@
 
 ## Oyunlar ve puanlar
 
-- **XOX, Dört Bağlantı:** galibiyet 3 puan, hızlı galibiyet +1, beraberlik ikinize 1
-- **Taş Kağıt Makas:** her el 1, maçı (ilk 3) alan 3, 3-0 ise +1
-- **Çiz & Tahmin:** kolay/orta/zor kelime (×1/×1.5/×2); hıza göre 5-4-3-2 puan, çizen yarısını alır; 40 ve 20 saniye kala harf ipucu; "çok yakın" uyarısı
-- **Kelime Zinciri:** her kelime 1 (7+ harf 2), rakibin süresi dolarsa 3; itiraz edilen kelimenin puanı geri alınır
-- **Beni Ne Kadar Tanıyorsun?:** 7 kategoride 179 soru, 5-30 soru seçilir; doğru 2, 3 üst üste +1, 5 üst üste +2, %80 tanıma +5
-- **Hangisini Seçerdin?:** 4 kategoride 123 ikilem; aynı seçim ikinize 1, uyum serisi +1
-- Üst üste 3 galibiyet +2. Puanlar cihazda birikir: 10 seviye ve 10 rozet.
+- **XOX, Dört Bağlantı, Taş Kağıt Makas:** kazanan 1 puan alır (Taş Kağıt Makas'ta ilk 3 eli alan kazanır)
+- **Çiz & Tahmin:** kolay 1, orta 2, zor 3 puan; bilen ve çizen aynı puanı alır, 20 saniye içinde bilinirse ikinize +1; harf ipucu ve "çok yakın" uyarısı
+- **Kelime Zinciri:** rakibinin süresi dolarsa kazanırsın, 1 puan
+- **Beni Ne Kadar Tanıyorsun?:** doğru tahmin 1, üst üste 3 ve daha fazla doğru her biri +1, %80 ve üzeri tanıma +3
+- **Hangisini Seçerdin?:** aynı seçim ikinize 1, uyum serisi +1
+- Puanlar cihazda birikir: 10 seviye ve 10 rozet.
 
 ## Nasıl oynanır
 
-1. Biriniz adını yazıp **Oda oluştur**'a basar; 5 harfli bir kod ve davet linki çıkar.
-2. **WhatsApp ile gönder** düğmesiyle link partnerine gider.
-3. Partner linke dokunur, adını yazar ve **Odaya katıl**'a basar.
-4. Lobiden bir oyun seçin; ikinizin ekranında da açılır.
+1. Biriniz **Oda oluştur**'a basar; kod ve davet linki çıkar.
+2. Link WhatsApp ile partnerine gider; partner linke dokunup odaya katılır.
+3. Lobiden bir oyun seçin; ikinizin ekranında da açılır.
 
-Oda sahibinin sayfası açık kalmalıdır. Hesap ya da kurulum gerekmez.
+**Arkadaşlar:** Birlikte oynadığınız kişi kendiliğinden arkadaş listenize eklenir; arkadaş koduyla da eklenebilir. Sonraki seferlerde link göndermeye gerek yok: listede **Oyna**'ya basınca karşı tarafa davet düşer, **Katıl** deyince oda açılır. Davet için arkadaşın uygulaması açık olmalıdır.
 
-**Tek telefonda:** Ana sayfada "Tek telefonda oyna"ya ikinci oyuncunun adını yazıp başlayın. Gizli seçimlerde (Taş Kağıt Makas, sorular) ekran perdelenir ve telefon el değiştirir. İnternet gerekmez.
+**Bağlantı:** Kopma olursa uygulama kendiliğinden yeniden bağlanır (uygulama arka plana alınıp geri gelince, ağ değişince de). Ekranın altındaki şerit bağlantı durumunu gösterir.
+
+**Tek telefonda:** Ana sayfada ikinci oyuncunun adını yazıp başlayın. Gizli seçimlerde ekran perdelenir ve telefon el değiştirir. İnternet gerekmez.
 
 ## Teknik
 

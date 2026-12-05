@@ -13,8 +13,10 @@ export const newCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for
 const useLocal=()=>new URLSearchParams(location.search).has('yerel');
 const noLib=()=>typeof Peer==='undefined';
 
-export function host(code){net.role='host';net.code=code;return useLocal()?localStart():noLib()?Promise.reject({kod:'lib'}):peerHost()}
-export function join(code){net.role='guest';net.code=code.toUpperCase();return useLocal()?localStart():noLib()?Promise.reject({kod:'lib'}):peerJoin()}
+// Bağlantı kütüphanesi web'de arka planda yüklenir: hazır olana kadar birkaç saniye bekle
+const waitLib=()=>new Promise((res,rej)=>{let n=0;const t=setInterval(()=>{if(!noLib()){clearInterval(t);res()}else if(++n>40){clearInterval(t);rej({kod:'lib'})}},150);if(!noLib()){clearInterval(t);res()}});
+export function host(code){net.role='host';net.code=code;return useLocal()?localStart():waitLib().then(peerHost)}
+export function join(code){net.role='guest';net.code=code.toUpperCase();return useLocal()?localStart():waitLib().then(peerJoin)}
 
 // ---- BroadcastChannel (yerel) ----
 let bc=null;

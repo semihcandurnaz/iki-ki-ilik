@@ -1,15 +1,17 @@
 {
   "name": "asgim",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Aşgım: iki kişi, iki telefon, aynı anda oynanan oyunlar",
   "scripts": {
-    "www": "rm -rf www && mkdir www && cp -r index.html gizlilik.html manifest.webmanifest css js icons www/"
+    "www": "rm -rf www && mkdir www && cp -r index.html gizlilik.html manifest.webmanifest css js icons www/ && mkdir -p www/js/vendor && cp node_modules/peerjs/dist/peerjs.min.js www/js/vendor/"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
     "@capacitor/core": "^8.0.0",
-    "@capacitor/ios": "^8.0.0"
+    "@capacitor/ios": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "peerjs": "1.5.4"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",

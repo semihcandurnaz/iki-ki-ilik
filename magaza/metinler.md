@@ -4,18 +4,20 @@
 Aşgım: Çift Oyunları
 
 ## Kısa açıklama (Play Store, en fazla 80 karakter) / Alt başlık (App Store, en fazla 30 karakter)
-- Play: İki telefon, tek oyun: sevgilinle çiz, tahmin et, birbirinizi ne kadar tanıyorsunuz?
+- Play: Sevgilinle iki telefonda ya da tek telefonda oyna: çiz, tahmin et, birbirini tanı!
 - App Store: İki telefon, tek oyun
 
 ## Uzun açıklama
-Aşgım, iki kişinin kendi telefonlarından aynı anda oynadığı oyunlar uygulamasıdır. Biriniz oda kurar, diğeri gelen linke dokunur. Üyelik yok, reklam yok.
+Aşgım, iki kişinin birlikte oynadığı oyunlar uygulamasıdır. İster iki telefondan aynı anda (biriniz oda kurar, diğeri gelen linke dokunur), ister tek telefonda sırayla oynayın. Üyelik yok, reklam yok.
 
 Oyunlar:
-• Çiz & Tahmin: Biri çizer, diğeri tahmin eder. Ne kadar hızlı bilirsen o kadar çok puan! Takılınca harf ipucu açılır, bir harfi kaçırırsan "çok yakın" uyarısı gelir.
-• Beni Ne Kadar Tanıyorsun?: 100 soruluk havuzdan 5 ile 30 arası soru seç. Biri kendi cevabını verir, diğeri tahmin eder. Sonunda tanıma yüzdenizi görün.
-• Hangisini Seçerdin?: 70'ten fazla ikilem, aynı anda seçin, uyumunuzu ölçün.
-• Kelime Zinciri: Son harfle başla, 20 saniyen var.
+• Çiz & Tahmin: Biri çizer, diğeri tahmin eder. Kolay, orta ya da zor kelime seç; zor kelime iki kat puan! Ne kadar hızlı bilirsen o kadar çok puan. Takılınca harf ipucu açılır.
+• Beni Ne Kadar Tanıyorsun?: 7 kategoride 179 soru (aşk ve ilişki, günlük hayat, yemek, hayaller, kişilik, çocukluk anıları, komik sorular). Biri kendi cevabını verir, diğeri tahmin eder. Sonunda tanıma yüzdenizi görün.
+• Hangisini Seçerdin?: 4 kategoride 120'den fazla ikilem, aynı anda seçin, uyumunuzu ölçün.
+• Kelime Zinciri: Son harfle başla, 20 saniyen var. Uzun kelimeler daha çok puan.
 • XOX, Dört Bağlantı, Taş Kağıt Makas
+
+Puan, seviye ve rozetler: Her oyunda puan kazanın, seriler bonus getirir. "Yeni tanışan"dan "Aşgım ötesi"ne 10 seviye ve 10 rozet sizi bekliyor.
 
 Kazanınca: "Helal aşgım!"
 
@@ -31,7 +33,7 @@ Oyun → Masa oyunu / Kelime (Play) · Oyunlar → Aile (App Store)
 Şiddet, kumar ve uygunsuz içerik yok. Kullanıcılar arasında yalnızca oda içi oyun verisi ve çizim paylaşılır; sohbet yoktur.
 
 ## Veri güvenliği / Gizlilik etiketi
-Veri toplanmaz. Ad yalnızca cihazda saklanır, oyun verisi iki cihaz arasında doğrudan aktarılır.
+Veri toplanmaz. Ad, puan, seviye ve rozetler yalnızca cihazda saklanır; oyun verisi iki cihaz arasında doğrudan aktarılır. Tek telefonda oynarken internet kullanılmaz.
 
 ## Gizlilik politikası
 https://semihcandurnaz.github.io/iki-ki-ilik/gizlilik.html

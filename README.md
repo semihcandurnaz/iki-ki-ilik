@@ -1,14 +1,18 @@
 # Aşgım
 
-İki kişinin kendi telefonlarından **aynı anda** oynayabileceği oyunlar. Kazanınca "Helal aşgım!" Web'de, Android'de ve iPhone'da çalışır.
+İki kişinin kendi telefonlarından **aynı anda** ya da **tek telefonda sırayla** oynayabileceği oyunlar. Kazanınca "Helal aşgım!" Web'de, Android'de ve iPhone'da çalışır.
 
 **Yapımcı:** Semih Can Durnaz
 
-## Oyunlar
+## Oyunlar ve puanlar
 
-- **Klasik:** XOX, Dört Bağlantı, Taş Kağıt Makas
-- **Çizim ve kelime:** Çiz & Tahmin (80 saniye, sırayla çizilir; ne kadar hızlı bilinirse o kadar puan: 5/4/3/2, çizen yarısını alır; 40 ve 20 saniye kala harf ipucu; bir harf yanlışsa "çok yakın" uyarısı; Türkçe karaktersiz yazılan tahmin de kabul), Kelime Zinciri (son harfle başla, 20 saniye, itiraz hakkı)
-- **Çift soruları:** Beni Ne Kadar Tanıyorsun? (100 soruluk havuz, 5/10/15/20/30 soru seçilir, üst üste 3 doğrudan sonra her doğru 2 puan, sonuçta tanıma yüzdesi ve yorum), Hangisini Seçerdin? (72 ikilem, uyum yüzdesi)
+- **XOX, Dört Bağlantı:** galibiyet 3 puan, hızlı galibiyet +1, beraberlik ikinize 1
+- **Taş Kağıt Makas:** her el 1, maçı (ilk 3) alan 3, 3-0 ise +1
+- **Çiz & Tahmin:** kolay/orta/zor kelime (×1/×1.5/×2); hıza göre 5-4-3-2 puan, çizen yarısını alır; 40 ve 20 saniye kala harf ipucu; "çok yakın" uyarısı
+- **Kelime Zinciri:** her kelime 1 (7+ harf 2), rakibin süresi dolarsa 3; itiraz edilen kelimenin puanı geri alınır
+- **Beni Ne Kadar Tanıyorsun?:** 7 kategoride 179 soru, 5-30 soru seçilir; doğru 2, 3 üst üste +1, 5 üst üste +2, %80 tanıma +5
+- **Hangisini Seçerdin?:** 4 kategoride 123 ikilem; aynı seçim ikinize 1, uyum serisi +1
+- Üst üste 3 galibiyet +2. Puanlar cihazda birikir: 10 seviye ve 10 rozet.
 
 ## Nasıl oynanır
 
@@ -19,9 +23,11 @@
 
 Oda sahibinin sayfası açık kalmalıdır. Hesap ya da kurulum gerekmez.
 
+**Tek telefonda:** Ana sayfada "Tek telefonda oyna"ya ikinci oyuncunun adını yazıp başlayın. Gizli seçimlerde (Taş Kağıt Makas, sorular) ekran perdelenir ve telefon el değiştirir. İnternet gerekmez.
+
 ## Teknik
 
-Düz HTML, CSS ve JavaScript (ES modülleri); derleme adımı yoktur. İki cihaz [PeerJS](https://peerjs.com/) ile doğrudan (WebRTC) bağlanır; eşleştirme için PeerJS'in ücretsiz genel sunucusu kullanılır. Oyun durumu oda sahibinin cihazında tutulur ve diğer cihaza eşitlenir.
+Düz HTML, CSS ve JavaScript (ES modülleri); derleme adımı yoktur. Uygulama paketinde PeerJS kütüphanesi pakete gömülür (`npm run www`), web'de CDN'den yüklenir. Android geri tuşu oyundan lobiye, lobiden ana sayfaya döner. İki cihaz [PeerJS](https://peerjs.com/) ile doğrudan (WebRTC) bağlanır; eşleştirme için PeerJS'in ücretsiz genel sunucusu kullanılır. Oyun durumu oda sahibinin cihazında tutulur ve diğer cihaza eşitlenir.
 
 Aynı tarayıcıda iki sekmeyle denemek için adrese `?yerel=1` ekleyin (BroadcastChannel kullanılır, internet gerekmez).
 

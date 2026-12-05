@@ -72,6 +72,8 @@ function attach(c, isHostSide) {
     if (m.t === '__hi') return hostHi(c, m);
     if (m.t === '__ok') { if (c === conn) up(); return; }
     if (m.t === '__full') { closing = true; emit({ t: '__full' }); return; }
+    if (m.t === '__end') { if (c === conn) emit({ t: '__end' }); return; }
+    if (m.t === '__bye') { if (c === conn) { conn = null; dropConn(c); down('bye'); } return; }
     emit(m);
   });
   c.on('close', () => { if (c === conn) { conn = null; down('close'); } });
@@ -181,7 +183,9 @@ export function wake() {
   else if (peer) { if (peer.destroyed) openHostPeer(false).catch(() => {}); else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} } }
 }
 export const rejoin = wake;
-export function leave() { closing = true; clearTimeout(retryT); try { conn && conn.close(); } catch (e) {} try { peer && peer.destroy(); } catch (e) {} conn = null; peer = null; net.connected = false; net.role = null; }
+// sayfa kapanırken/yenilenirken karşı tarafa haber ver: 10 sn beklemeden hemen yeniden bağlanır
+addEventListener('pagehide', () => { if (!closing && conn && conn.open) { try { conn.send({ t: '__bye' }); } catch (e) {} } });
+export function leave() { if (!closing && conn && conn.open) { try { conn.send({ t: '__end' }); } catch (e) {} } closing = true; clearTimeout(retryT); try { conn && conn.close(); } catch (e) {} try { peer && peer.destroy(); } catch (e) {} conn = null; peer = null; net.connected = false; net.role = null; }
 
 // kalp atışı ve kopma tespiti (WebRTC kapanışı bazen hiç haber vermez)
 setInterval(() => {

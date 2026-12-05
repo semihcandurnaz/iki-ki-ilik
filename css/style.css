@@ -505,3 +505,4 @@ body::after{background:#c4b5fd;bottom:-30vmax;right:-25vmax;animation:drift 46s 
 .fr-t small{display:block;line-height:1.25}
 a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center}
 .note+a.btn.big+.btn.big{margin-top:8px}
+.priv{max-height:62vh;overflow:auto;text-align:left;font-size:14px;line-height:1.55}.priv h1{font-size:22px;margin:0 0 8px}.priv h2{font-size:16px;margin:14px 0 4px}

@@ -74,7 +74,17 @@ function dispatch(a, who) {
   else if (L.game) { const g = G(L.game); L.gs = g.reduce(L.gs, a, who, ctx()); }
   L.ver++; broadcast(); render();
 }
-function broadcast() { if (!LOCAL) N.send('sync', { L, hostNow: Date.now() }); }
+function broadcast() { if (!LOCAL) { N.send('sync', { L, hostNow: Date.now() }); saveSess(); } }
+// ---------- oturum kurtarma: sayfa yenilenir, tarayıcı sekmeyi kapatır ya da telefon uygulamayı arka planda öldürürse
+// aynı odaya kendiliğinden geri dönülür (oda sahibi oyun durumunu da geri yükler) ----------
+const SESS_MAX = 20 * 60 * 1000;
+let sessT = 0, leaving = false;
+function saveSess(force) {
+  if (LOCAL || !me || !N.net.code) return;
+  const t = Date.now(); if (!force && t - sessT < 800) { clearTimeout(saveSess._t); saveSess._t = setTimeout(() => saveSess(true), 900); return; }
+  sessT = t; store.set('oturum', { me, code: N.net.code, t, L: me === 'h' ? L : null });
+}
+function endSess(nav = true) { leaving = nav; store.set('oturum', null); }
 setInterval(() => { if (!isHost() || !L || !L.game) return; const g = G(L.game); if (g.tick && g.tick(L.gs, Date.now())) dispatch({ k: 'tick' }, 'h'); }, 400);
 
 // ---------- eylem ----------
@@ -91,7 +101,7 @@ N.on('act', m => { if (me === 'h' && m.a) dispatch(m.a, 'g'); });
 N.on('sync', m => {
   if (me !== 'g' || LOCAL) return;
   if (L && m.L.ver < L.ver && m.L.ver !== 0) return;
-  offset = m.hostNow - Date.now(); const first = !L; L = m.L;
+  offset = m.hostNow - Date.now(); const first = !L; L = m.L; saveSess();
   if (first && L.fc && L.fc.h) befriend(L.fc.h, L.names.h);
   render();
 });
@@ -99,7 +109,8 @@ N.on('rename', m => { if (me === 'h') { L.names.g = cleanName(m.name); L.ver++; 
 N.on('ink', m => { const root = $('#gameRoot'); if (root && L && L.game) { const g = G(L.game); g.onMsg && g.onMsg(root, m, L.gs); } });
 N.on('__connected', () => { if (me === 'g') N.send('hello', { name: myName() || 'Partnerin', fc: F.myCode }); else broadcast(); if (screen === 'room') render(); netBar(); });
 N.on('__disconnected', () => { netBar(); });
-N.on('__full', () => { N.leave(); me = null; L = null; screen = 'home'; err = 'Bu odada zaten iki kişi var.'; render(); });
+N.on('__end', () => { if (LOCAL || !me) return; endSess(false); N.leave(); me = null; L = null; screen = 'home'; busy = false; err = 'Partnerin odadan çıktı. Yeni bir oda kurabilir ya da arkadaşını tekrar davet edebilirsin.'; render(); });
+N.on('__full', () => { endSess(false); N.leave(); me = null; L = null; screen = 'home'; err = 'Bu odada zaten iki kişi var.'; render(); });
 N.onStatus(() => netBar());
 // birlikte oynanan kişiyi arkadaşlara ekle (ilk seferde haber ver)
 function befriend(code, nm) { const r = F.add(code, nm, true); if (r === true) FX.toast(`💞 <b>${esc(nm)}</b> arkadaşlarına eklendi`, 'Bir dahaki sefere tek dokunuşla davet edebilirsin.'); }
@@ -116,9 +127,9 @@ if (CapApp && CapApp.addListener) {
   CapApp.addListener('appStateChange', s => { if (s && s.isActive) { N.wake(); } });
 }
 function leave() {
-  const go = () => { N.leave(); location.href = homeURL(); };
+  const go = () => { endSess(); N.leave(); location.href = homeURL(); };
   if (LOCAL || !me) return go();
-  FX.confirm('Odadan çıkılsın mı?', 'Oyun biter; partnerin de lobiye döner.', 'Çık', go);
+  FX.confirm('Odadan çıkılsın mı?', 'Oyun biter; partnerin de ana sayfaya döner.', 'Çık', go);
 }
 
 // ---------- bağlantı çubuğu (oyunu yeniden çizmeden üstte gösterilir) ----------
@@ -135,7 +146,7 @@ function netBar() {
   if (me === 'g') el.innerHTML = `<span class="spin" aria-hidden="true"></span><span>${long ? 'Bağlantı kurulamıyor. İnternetini kontrol et.' : 'Bağlantı tazeleniyor…'}</span>${long ? '<button class="btn sm" id="nbRetry">Tekrar dene</button><button class="btn sm" id="nbHome">Ana sayfa</button>' : ''}`;
   else el.innerHTML = `<span class="spin" aria-hidden="true"></span><span>${esc(name('g'))} bağlantısı koptu, geri dönmesi bekleniyor…</span>${long ? '<button class="btn sm" id="nbHome">Odayı kapat</button>' : ''}`;
   const r = $('#nbRetry'); if (r) r.onclick = () => { N.wake(); FX.toast('Yeniden bağlanılıyor…'); };
-  const h = $('#nbHome'); if (h) h.onclick = () => { N.leave(); location.href = homeURL(); };
+  const h = $('#nbHome'); if (h) h.onclick = () => { endSess(); N.leave(); location.href = homeURL(); };
   barT = setTimeout(netBar, long ? 5000 : 3000);
 }
 
@@ -161,8 +172,18 @@ function shell(inner, { key = '' } = {}) {
   const who = LOCAL ? `<div class="who"><span class="dot on"></span><span class="nm">${esc(name('h'))} & ${esc(name('g'))}</span><span class="code">Tek telefon</span></div>`
     : me ? `<div class="who"><span class="dot ${N.net.connected ? 'on' : ''}"></span><span class="nm">${L && L.names.g ? `${esc(name('h'))} & ${esc(name('g'))}` : me === 'g' ? 'Bağlanıyor' : 'Oda açık'}</span><span class="code">Oda ${esc(N.net.code)}</span></div>` : '';
   app.innerHTML = `<header class="top"><a class="logo" href="${homeURL()}" aria-label="Ana sayfa">${LOGO}<span>Aşgım</span></a>${who}</header>
-   <main class="wrap ${enter ? 'enter' : ''}">${inner}</main><footer class="foot">Aşgım · Yapımcı: <b>Semih Can Durnaz</b> · <a href="gizlilik.html">Gizlilik</a></footer>`;
+   <main class="wrap ${enter ? 'enter' : ''}">${inner}</main><footer class="foot">Aşgım · Yapımcı: <b>Semih Can Durnaz</b> · <a href="gizlilik.html" id="privL">Gizlilik</a></footer>`;
   if (me) { const lg = app.querySelector('.logo'); lg.onclick = e => { e.preventDefault(); leave(); }; }
+  const pl = app.querySelector('#privL'); if (pl) pl.onclick = e => { e.preventDefault(); privacyModal(); };
+}
+// Gizlilik metni sayfadan çıkmadan açılır (oyun ve bağlantı kopmaz)
+let privHTML = '';
+async function privacyModal() {
+  if (!privHTML) {
+    try { const t = await (await fetch('gizlilik.html', { cache: 'no-store' })).text(); const d = new DOMParser().parseFromString(t, 'text/html'); const mn = d.querySelector('main') || d.body; mn.querySelectorAll('a[href$="index.html"],a[href="./"],a[href="/"]').forEach(a => a.remove()); privHTML = mn.innerHTML; }
+    catch (e) { privHTML = '<h2>Gizlilik</h2><p>Aşgım hiçbir kişisel veri toplamaz. Adın, puanların ve rozetlerin yalnızca senin cihazında saklanır; oyun verisi iki cihaz arasında doğrudan aktarılır.</p>'; }
+  }
+  FX.modal(`<div class="priv">${privHTML}</div>`);
 }
 function levelCard() {
   const st = stats(), lv = level(st.pts);
@@ -259,7 +280,7 @@ async function createRoom(invite) {
   if (busy) return; busy = true; err = ''; me = 'h'; hostInit();
   if (screen === 'home') home();
   for (let i = 0; i < 4; i++) { try { await N.host(N.newCode()); break; } catch (e) { if (e.kod !== 'dolu' || i === 3) { fail(e); return; } } }
-  busy = false; screen = 'room'; render();
+  busy = false; screen = 'room'; saveSess(true); render();
   if (invite) {
     inviting = { f: invite, st: 'gidiyor' }; render();
     const ok = await F.invite(invite.id, N.net.code);
@@ -272,10 +293,10 @@ async function joinRoom(code) {
   if (code.length < 4) { err = 'Kodu kontrol et.'; return home(); }
   busy = true; err = ''; me = 'g'; L = null; screen = 'room'; render();
   try { await N.join(code); } catch (e) { fail(e); return; }
-  busy = false; render();
+  busy = false; saveSess(true); render();
 }
 function fail(e) {
-  N.leave(); busy = false; me = null; L = null; screen = 'home'; inviting = null;
+  endSess(false); N.leave(); busy = false; me = null; L = null; screen = 'home'; inviting = null;
   err = e.kod === 'lib' ? 'Bağlantı bileşeni yüklenemedi. İnternetini kontrol edip uygulamayı yeniden aç.'
     : e.kod === 'yok' ? 'Bu kodla açık bir oda bulunamadı. Kodu kontrol et; oda sahibinin uygulaması açık olmalı.'
       : e.kod === 'ag' ? 'Bağlantı sunucusuna ulaşılamadı. İnternetini kontrol edip tekrar dene.' : 'Bağlantı kurulamadı, tekrar dene.';
@@ -296,10 +317,10 @@ function waiting() {
   $('#cp').onclick = async () => { $('#cp').textContent = await copy(url) ? 'Kopyalandı' : 'Kopyalanamadı, linki elle seç'; };
   $('#ig').onclick = async () => {
     const ok = await copy(msg); $('#shNote').textContent = ok ? 'Mesaj kopyalandı. Instagram açılınca partnerinle sohbetinize yapıştırıp gönder.' : 'Kopyalanamadı; aşağıdaki linki elle kopyalayıp Instagram\'dan gönder.';
-    setTimeout(() => { location.href = 'https://www.instagram.com/direct/inbox/'; }, ok ? 700 : 1800);
+    setTimeout(() => { const u = 'https://www.instagram.com/direct/inbox/'; if (IN_APP) location.href = u; else window.open(u, '_blank', 'noopener'); }, ok ? 700 : 1800);
   };
   const sh = $('#sh'); if (sh) sh.onclick = async () => { try { await navigator.share({ title: 'Aşgım', text: msg.split('\n')[0], url }); } catch (e) {} };
-  $('#cancel').onclick = () => { N.leave(); location.href = homeURL(); };
+  $('#cancel').onclick = () => { endSess(); N.leave(); location.href = homeURL(); };
 }
 function connecting() { shell(`<section class="card center-t"><div class="pulse" aria-hidden="true"></div><p>Odaya bağlanılıyor…</p><p class="muted sm">Oda kodu ${esc(N.net.code)}</p></section>`, { key: 'conn' }); }
 function lobby() {
@@ -383,5 +404,34 @@ if (!IN_APP && IS_ANDROID && qsCode && !LOCAL && !new URLSearchParams(location.s
   if (!new URLSearchParams(location.search).has('web')) setTimeout(() => { location.href = window.__appLink; }, 150);
 }
 
+async function restoreSess() {
+  const ss = store.get('oturum', null);
+  if (!ss || !ss.code || Date.now() - ss.t > SESS_MAX || (qsCode && qsCode.toUpperCase() !== ss.code)) { if (ss) store.set('oturum', null); return false; }
+  if (ss.me === 'g') { joinRoom(ss.code); return true; }
+  if (ss.me === 'h' && ss.L) {
+    me = 'h'; L = ss.L; L.ver += 1000; seenEv = L.evn; screen = 'room'; busy = true; render();
+    for (let i = 0; i < 8; i++) {
+      try { await N.host(ss.code); busy = false; saveSess(true); render(); FX.toast('Odaya geri dönüldü', 'Oyun kaldığı yerden devam ediyor.'); return true; }
+      catch (e) { if (e.kod !== 'dolu' || i === 7) { fail(e); return true; } await new Promise(r => setTimeout(r, 1500)); }
+    }
+  }
+  return false;
+}
+if (!IN_APP) {
+  // tarayıcının geri tuşu odadan atmasın: oyundaysa lobiye, lobideyse çıkış onayı
+  history.replaceState({ a: 0 }, ''); history.pushState({ a: 1 }, '');
+  addEventListener('popstate', () => {
+    if (!me || leaving) { history.back(); return; }
+    history.pushState({ a: 1 }, '');
+    if (document.querySelector('.modal')) { document.querySelector('.modal').remove(); return; }
+    if (L && L.game) { act({ k: '__lobby' }); return; }
+    leave();
+  });
+  addEventListener('beforeunload', e => { if (me && !LOCAL && !leaving) { saveSess(true); e.preventDefault(); e.returnValue = ''; } });
+}
+addEventListener('pagehide', () => { if (me && !leaving) saveSess(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && me && !leaving) saveSess(true); });
+
 FX.splash();
+restoreSess();
 render();

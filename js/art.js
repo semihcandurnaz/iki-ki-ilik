@@ -19,14 +19,14 @@ export const ART = {
    <g class="a-shake"><path d="M17 50c0-9 6-15 14-15s13 5 13 13-6 15-14 15-13-4-13-13z" fill="#a8a29e"/><path d="M22 45c3-3 8-4 12-1" stroke="#78716c" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
    <g class="a-shake2"><rect x="79" y="31" width="22" height="30" rx="3" fill="${W}" stroke="${P}" stroke-width="2.5"/><path d="M84 40h12M84 46h12M84 52h8" stroke="${P}" stroke-width="2.5" stroke-linecap="round"/></g>
    <g class="a-pop" transform="translate(60 16)"><circle r="12" fill="${Y}"/><path d="M-5 -3l9 -5M-5 3l9 5" stroke="${W}" stroke-width="2.6" stroke-linecap="round"/><circle cx="-6" cy="-4" r="2.6" fill="none" stroke="${W}" stroke-width="2"/><circle cx="-6" cy="4" r="2.6" fill="none" stroke="${W}" stroke-width="2"/></g>
-   <text x="60" y="56" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="${I}">VS</text></svg>`,
+   <text x="60" y="56" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="${I}">VS</text></svg>`,
   draw: `<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 84l12-26M90 84L78 58M60 84V60" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
    <rect x="22" y="8" width="76" height="54" rx="6" fill="${W}" stroke="${V}" stroke-width="3"/>
    <path class="a-draw" d="M60 50s-18-10-18-21a9 9 0 0 1 18-4 9 9 0 0 1 18 4c0 11-18 21-18 21z" fill="none" stroke="${P}" stroke-width="4" stroke-linejoin="round"/>
    <g class="a-pencil"><path d="M92 20l10-10 6 6-10 10z" fill="${Y}"/><path d="M92 20l-4 10 10-4z" fill="#fde68a"/><path d="M88 30l1.6-4 2.4 2.4z" fill="${I}"/></g>
-   <g class="a-pop2"><rect x="4" y="4" width="22" height="18" rx="9" fill="${L}"/><text x="15" y="18" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="${W}">?</text></g></svg>`,
+   <g class="a-pop2"><rect x="4" y="4" width="22" height="18" rx="9" fill="${L}"/><text x="15" y="18" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="${W}">?</text></g></svg>`,
   chain: `<svg viewBox="0 0 120 90" aria-hidden="true">
-   ${['K', 'A', 'L', 'P'].map((ch, i) => `<g class="a-tile" style="--d:${i * 0.12}s"><rect x="${8 + i * 27}" y="${30 + (i % 2) * 8}" width="22" height="24" rx="6" fill="${i % 2 ? P : L}"/><text x="${19 + i * 27}" y="${47 + (i % 2) * 8}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="15" fill="${W}">${ch}</text></g>`).join('')}
+   ${['K', 'A', 'L', 'P'].map((ch, i) => `<g class="a-tile" style="--d:${i * 0.12}s"><rect x="${8 + i * 27}" y="${30 + (i % 2) * 8}" width="22" height="24" rx="6" fill="${i % 2 ? P : L}"/><text x="${19 + i * 27}" y="${47 + (i % 2) * 8}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="15" fill="${W}">${ch}</text></g>`).join('')}
    <path d="M30 42h5M57 46h5M84 42h5" stroke="${Y}" stroke-width="4" stroke-linecap="round"/>
    <g class="a-pop3"><circle cx="104" cy="22" r="11" fill="${W}" stroke="${Y}" stroke-width="3"/><path d="M104 15v7l5 3" stroke="${I}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></svg>`,
   about: `<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="10" width="40" height="70" rx="9" fill="${L}"/><rect x="14" y="17" width="32" height="54" rx="5" fill="${W}"/>
@@ -36,9 +36,9 @@ export const ART = {
    <path class="a-dash" d="M50 45h20" stroke="${Y}" stroke-width="3" stroke-dasharray="3 4" stroke-linecap="round"/>
    <path class="a-beat" d="M60 32s-8-4.6-8-9.4a4 4 0 0 1 8-1.6 4 4 0 0 1 8 1.6c0 4.8-8 9.4-8 9.4z" fill="${P}"/></svg>`,
   wyr: `<svg viewBox="0 0 120 90" aria-hidden="true"><g class="a-tiltl"><rect x="8" y="14" width="44" height="60" rx="12" fill="${V}" stroke="${L}" stroke-width="3"/>
-   <text x="30" y="52" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="26" fill="${L}">A</text></g>
+   <text x="30" y="52" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="26" fill="${L}">A</text></g>
    <g class="a-tiltr"><rect x="68" y="14" width="44" height="60" rx="12" fill="${S}" stroke="${P}" stroke-width="3"/>
-   <text x="90" y="52" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="26" fill="${P}">B</text></g>
+   <text x="90" y="52" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="26" fill="${P}">B</text></g>
    <circle cx="60" cy="44" r="11" fill="${Y}"/><text x="60" y="48.5" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="10" fill="${W}">ya da</text></svg>`
 };
 

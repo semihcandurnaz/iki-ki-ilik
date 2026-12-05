@@ -38,6 +38,21 @@ jobs:
           sed -i "s/versionCode [0-9]*/versionCode $VC/" android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"1.3.$VC\"/" android/app/build.gradle
           sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          # davet linkleri (asgim://katil?oda=KOD) uygulamayı açsın
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          f = '''<intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="asgim" android:host="katil" />
+                      </intent-filter>'''
+          i = s.index('</intent-filter>') + len('</intent-filter>')
+          s = s[:i] + '\n            ' + f + s[i:]
+          open(p, 'w').write(s)
+          PY
+          grep -n "asgim\|launchMode" android/app/src/main/AndroidManifest.xml
           grep -n "versionCode\|versionName\|targetSdk" android/app/build.gradle android/variables.gradle || true
 
       - name: Derle (test APK + mağaza AAB)

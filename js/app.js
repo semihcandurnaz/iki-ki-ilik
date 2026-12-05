@@ -141,7 +141,7 @@ function netBar() {
 
 // ---------- ekranlar ----------
 let screen = 'home', err = '', busy = false, inviting = null;
-const qsCode = new URLSearchParams(location.search).get('oda');
+let qsCode = new URLSearchParams(location.search).get('oda');
 // ana sayfa adresi (test modunun parametreleri korunur)
 function homeURL() { const q = new URLSearchParams(location.search), o = new URLSearchParams(); for (const k of ['yerel', 'kim']) if (q.has(k)) o.set(k, q.get(k)); const t = o.toString(); return location.pathname + (t ? '?' + t : ''); }
 function shareURL() { const u = new URL(IN_APP ? PUBLIC_URL : location.href); u.search = ''; u.hash = ''; u.searchParams.set('oda', N.net.code); if (N.net.mode === 'yerel') u.searchParams.set('yerel', '1'); return u.toString(); }
@@ -196,7 +196,7 @@ function home() {
   shell(`<section class="hero"><div class="hero-logo" aria-hidden="true">${LOGO}</div><h1>İki kişi, iki telefon, tek oyun</h1><p class="lead">Sevgilinle, arkadaşınla ya da kardeşinle aynı anda, kendi telefonlarınızdan oynayın. Üyelik yok; arkadaşın bir kez eklenince tek dokunuşla davet edersin.</p></section>
    <section class="card">
     <label class="lbl" for="nm">Adın</label><input id="nm" class="name-in" maxlength="20" autocomplete="given-name" placeholder="Adını yaz" value="${esc(myName())}">
-    ${qsCode ? `<p class="note">Sana <b>${esc(qsCode)}</b> kodlu bir oda daveti geldi.</p><button class="btn pri big" id="jq">Odaya katıl</button>` : ''}
+    ${qsCode ? `<p class="note">Sana <b>${esc(qsCode)}</b> kodlu bir oda daveti geldi.</p>${window.__appLink ? `<a class="btn pri big" href="${esc(window.__appLink)}">Uygulamada aç</a><button class="btn big" id="jq">Tarayıcıda katıl</button>` : '<button class="btn pri big" id="jq">Odaya katıl</button>'}` : ''}
     ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
    </section>
    ${`<section class="card friends"><div class="card-h"><h2>Arkadaşların</h2><button class="btn sm" id="addF">+ Arkadaş ekle</button></div><div id="fRows">${friendRows()}</div></section>`}
@@ -358,6 +358,30 @@ F.start({
     FX.invite({ name: nm || 'Arkadaşın', onYes: () => { if (!myName()) store.set('name', 'Misafir'); joinRoom(code); }, onNo: () => F.decline(from) });
   }
 });
+
+// ---------- davet linkleri: uygulamada aç ----------
+const APP_PKG = 'com.semihcandurnaz.asgim';
+const IS_ANDROID = /android/i.test(navigator.userAgent);
+function codeFromUrl(u) { try { const x = new URL(u); return (x.searchParams.get('oda') || '').trim().toUpperCase(); } catch (e) { return ''; } }
+// uygulama içi: asgim://katil?oda=KOD ile açıldıysa doğrudan odaya gir
+function openInvite(code) {
+  if (!code || me) return;
+  qsCode = code;
+  if (myName()) joinRoom(code); else { screen = 'home'; err = ''; render(); const n = $('#nm'); if (n) n.focus(); }
+}
+if (IN_APP && CapApp) {
+  CapApp.addListener('appUrlOpen', e => openInvite(codeFromUrl(e && e.url)));
+  if (CapApp.getLaunchUrl) CapApp.getLaunchUrl().then(r => { if (r && r.url) openInvite(codeFromUrl(r.url)); }).catch(() => { });
+}
+// web: Android'de davet linki açılınca uygulamayı başlatmayı dene; uygulama yoksa site açık kalır
+function appIntent(code) {
+  const fb = new URL(location.href); fb.searchParams.set('web', '1');
+  return `intent://katil?oda=${encodeURIComponent(code)}#Intent;scheme=asgim;package=${APP_PKG};S.browser_fallback_url=${encodeURIComponent(fb.toString())};end`;
+}
+if (!IN_APP && IS_ANDROID && qsCode && !LOCAL && !new URLSearchParams(location.search).has('yerel')) {
+  window.__appLink = appIntent(qsCode);
+  if (!new URLSearchParams(location.search).has('web')) setTimeout(() => { location.href = window.__appLink; }, 150);
+}
 
 FX.splash();
 render();

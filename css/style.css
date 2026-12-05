@@ -503,3 +503,5 @@ body::after{background:#c4b5fd;bottom:-30vmax;right:-25vmax;animation:drift 46s 
 .chain-head b.long{font-size:clamp(13px,4.2vw,18px)}
 .fr .nm,.fr-t .nm{max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fr-t small{display:block;line-height:1.25}
+a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center}
+.note+a.btn.big+.btn.big{margin-top:8px}

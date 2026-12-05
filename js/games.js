@@ -4,6 +4,8 @@
 // seat(gs): tek telefonda sıradaki oyuncu; secret(gs): seçimler gizli mi (telefon el değiştirirken perde)
 import { WORDS, WORDS_BY, LEVELS, ABOUT, ABOUT_CATS, WYR, WYR_CATS } from './data.js';
 import { loc, gen, acc } from './tr.js';
+import { loadDict, inDict } from './dict.js';
+loadDict();
 
 // Rozetler: oyun içinde kazanılır, cihazda kalıcı saklanır.
 export const BADGES = {
@@ -182,17 +184,18 @@ const draw = {
     if (root.dataset.round !== String(gs.round) || !root.querySelector('canvas')) {
       root.dataset.round = gs.round;
       root.innerHTML = `<div class="draw-top"><div id="dInfo"></div><div class="timer" id="dTime"></div></div>
-       <div class="canvas-wrap"><canvas id="cv" width="800" height="600" aria-label="Çizim alanı"></canvas><div class="cv-over" id="cvOver"></div></div>
+       <div class="canvas-wrap"><canvas id="cv" width="1000" height="1000" aria-label="Çizim alanı"></canvas><div class="cv-over" id="cvOver"></div></div>
        <div class="tools" id="dTools"></div><div id="dBottom"></div>`;
       setupCanvas(root, v);
     }
     const info = root.querySelector('#dInfo'), bottom = root.querySelector('#dBottom'), tools = root.querySelector('#dTools'), over = root.querySelector('#cvOver'), wrap = root.querySelector('.canvas-wrap');
     root._canDraw = (drawer || v.local) && gs.phase === 'draw';
     wrap.classList.toggle('okglow', gs.phase === 'reveal' && gs.result === 'ok');
-    tools.innerHTML = root._canDraw ? `${['#1d1a2b', '#e5484d', '#f59e0b', '#2f9e6b', '#3b6fe0', '#a855f7'].map((c, i) => `<button class="sw ${(root._col || '#1d1a2b') === c ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="Renk ${i + 1}"></button>`).join('')}<span class="tsep"></span><button class="btn sm ${root._w === 14 ? 'on' : ''}" data-w="14">Kalın</button><button class="btn sm ${root._w !== 14 ? 'on' : ''}" data-w="5">İnce</button><button class="btn sm" data-clear>Temizle</button>` : '';
+    tools.innerHTML = root._canDraw ? `${['#1d1a2b', '#e5484d', '#f59e0b', '#2f9e6b', '#3b6fe0', '#a855f7'].map((c, i) => `<button class="sw ${(root._col || '#1d1a2b') === c ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="Renk ${i + 1}"></button>`).join('')}<span class="tsep"></span><button class="btn sm ${root._w === 14 ? 'on' : ''}" data-w="14">Kalın</button><button class="btn sm ${root._w !== 14 ? 'on' : ''}" data-w="6">İnce</button><button class="btn sm" data-undo>↶ Geri al</button><button class="btn sm" data-clear>Temizle</button>` : '';
     tools.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { root._col = b.dataset.c; draw.view(root, gs, v); });
     tools.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { root._w = +b.dataset.w; draw.view(root, gs, v); });
     const cl = tools.querySelector('[data-clear]'); if (cl) cl.onclick = () => { root._clear(); v.send('ink', { clear: true, r: gs.round }); };
+    const un = tools.querySelector('[data-undo]'); if (un) un.onclick = () => { const id = root._mine && root._mine.pop(); if (id) { root._undo(id); v.send('ink', { undo: id, r: gs.round }); } };
     over.hidden = gs.phase === 'draw';
     const lvTag = l => `<span class="lvtag lv-${l}">${LEVELS[l].ad} · ${LEVELS[l].k} puan</span>`;
     if (gs.phase === 'choose') {
@@ -231,27 +234,32 @@ const draw = {
     };
     upd(); root._tm = setInterval(upd, 500);
   },
-  onMsg(root, m, gs) { if (m.t !== 'ink' || !root._ink) return; if (String(m.r) !== String(gs.round)) return; if (m.clear) root._clear(); else root._ink(m.s); }
+  onMsg(root, m, gs) { if (m.t !== 'ink' || !root._ink) return; if (String(m.r) !== String(gs.round)) return; if (m.clear) root._clear(); else if (m.undo) root._undo(m.undo); else root._ink(m.s); }
 };
 function setupCanvas(root, v) {
   const cv = root.querySelector('#cv'), x = cv.getContext('2d'); x.lineCap = 'round'; x.lineJoin = 'round';
-  const paint = s => { x.strokeStyle = s.c; x.lineWidth = s.w; x.beginPath(); s.p.forEach(([a, b], i) => { const X = a * cv.width, Y = b * cv.height; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); if (s.p.length === 1) x.lineTo(s.p[0][0] * cv.width + .1, s.p[0][1] * cv.height); x.stroke(); };
-  root._ink = s => paint(s); root._clear = () => x.clearRect(0, 0, cv.width, cv.height);
+  const strokes = new Map();   // çizgi kimliği -> parçalar (geri almak için)
+  const draw1 = s => { x.strokeStyle = s.c; x.lineWidth = s.w; x.beginPath(); s.p.forEach(([a, b], i) => { const X = a * cv.width, Y = b * cv.height; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); if (s.p.length === 1) x.lineTo(s.p[0][0] * cv.width + .1, s.p[0][1] * cv.height); x.stroke(); };
+  const paint = s => { draw1(s); if (s.id) { if (!strokes.has(s.id)) strokes.set(s.id, []); strokes.get(s.id).push(s); } };
+  root._ink = s => paint(s); root._clear = () => { x.clearRect(0, 0, cv.width, cv.height); strokes.clear(); root._mine = []; };
+  root._undo = id => { if (!strokes.delete(id)) return; x.clearRect(0, 0, cv.width, cv.height); strokes.forEach(list => list.forEach(draw1)); };
+  root._mine = [];
   let cur = null, buf = null, last = 0;
   const pt = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1000) / 1000, Math.round((e.clientY - r.top) / r.height * 1000) / 1000]; };
-  const flush = () => { if (buf && buf.p.length > 1) { v.send('ink', { s: buf, r: root.dataset.round }); buf = { c: buf.c, w: buf.w, p: [buf.p[buf.p.length - 1]] }; } };
-  cv.addEventListener('pointerdown', e => { if (!root._canDraw) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pt(e); cur = { c: root._col || '#1d1a2b', w: root._w || 5, p: [p] }; buf = { ...cur, p: [p] }; paint(cur); });
-  cv.addEventListener('pointermove', e => { if (!cur) return; const p = pt(e); const seg = { c: cur.c, w: cur.w, p: [cur.p[cur.p.length - 1], p] }; cur.p.push(p); buf.p.push(p); paint(seg); if (Date.now() - last > 45) { last = Date.now(); flush(); } });
+  const flush = () => { if (buf && buf.p.length > 1) { v.send('ink', { s: buf, r: root.dataset.round }); buf = { id: buf.id, c: buf.c, w: buf.w, p: [buf.p[buf.p.length - 1]] }; } };
+  cv.addEventListener('pointerdown', e => { if (!root._canDraw) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pt(e); const id = Math.random().toString(36).slice(2, 9); root._mine.push(id); cur = { id, c: root._col || '#1d1a2b', w: root._w || 6, p: [p] }; buf = { ...cur, p: [p] }; paint(cur); });
+  // ara noktalar (getCoalescedEvents) da işlenir: hızlı çizimde çizgi kırık kırık olmaz
+  cv.addEventListener('pointermove', e => { if (!cur) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const ev of (evs.length ? evs : [e])) { const p = pt(ev); const q = cur.p[cur.p.length - 1]; if (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) < 0.002) continue; const seg = { id: cur.id, c: cur.c, w: cur.w, p: [q, p] }; cur.p.push(p); buf.p.push(p); paint(seg); } if (Date.now() - last > 45) { last = Date.now(); flush(); } });
   const end = () => { if (!cur) return; if (buf.p.length === 1 && cur.p.length === 1) v.send('ink', { s: cur, r: root.dataset.round }); else flush(); cur = null; buf = null; };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', end);
 }
 
 // ---------------- KELİME ZİNCİRİ ----------------
-const CHAIN_MS = 20000;
+const CHAIN_MS = 10000;
 const START = WORDS.filter(w => !w.includes(' ') && !/[ğ]$/.test(w));
 const lastLetter = w => { const s = trLow(w).replace(/[^a-zçğıöşüâîû]/g, ''); let l = s.slice(-1); if (l === 'ğ') l = s.slice(-2, -1); return l; };
 const chain = {
-  id: 'chain', name: 'Kelime Zinciri', desc: 'Bir önceki kelimenin son harfiyle yeni kelime bul. Her kelime için 20 saniyen var.',
+  id: 'chain', name: 'Kelime Zinciri', desc: 'Bir önceki kelimenin son harfiyle yeni kelime bul. Her kelime için 10 saniyen var.',
   init: () => ({ words: [{ w: START[Math.floor(Math.random() * START.length)], who: null }], turn: 'h', endsAt: 0, started: false, msg: '', lost: null, count: 0 }),
   seat: gs => gs.lost ? null : gs.turn,
   reduce(gs, a, who, ctx) {
@@ -261,11 +269,12 @@ const chain = {
       if (!/^[a-zçğıöşüâîû]{2,}$/.test(w)) { gs.msg = 'Yalnızca harflerden oluşan, en az 2 harfli tek bir kelime yaz.'; return gs; }
       if (w[0] !== lastLetter(prev)) { gs.msg = `Kelime "${lastLetter(prev).toLocaleUpperCase('tr-TR')}" harfiyle başlamalı.`; return gs; }
       if (gs.words.some(x => x.w === w)) { gs.msg = 'Bu kelime bu zincirde zaten kullanıldı.'; return gs; }
-      gs.words.push({ w, who }); gs.words = gs.words.slice(-40); gs.turn = other(who); gs.msg = ''; startTimer(); gs.count++;
+      gs.words.push({ w, who, ok: inDict(w) }); gs.words = gs.words.slice(-40); gs.turn = other(who); gs.msg = ''; startTimer(); gs.count++;
       if (gs.count === 15) { ctx.badge('h', 'zincir'); ctx.badge('g', 'zincir'); }
     } else if (a.k === 'object' && !gs.lost) {
       const lw = gs.words[gs.words.length - 1];
-      if (lw.who && lw.who !== who) { gs.words.pop(); gs.count = Math.max(0, gs.count - 1); gs.turn = lw.who; gs.msg = `${ctx.names[who]} itiraz etti: "${lw.w}" geçersiz sayıldı. ${ctx.names[lw.who]} yeni bir kelime bulmalı.`; startTimer(); }
+      if (lw.who && lw.who !== who && (lw.ok ?? inDict(lw.w)) === true) { gs.msg = `"${lw.w}" TDK sözlüğünde var, itiraz geçersiz. Süre devam ediyor.`; return gs; }
+      if (lw.who && lw.who !== who) { gs.words.pop(); gs.count = Math.max(0, gs.count - 1); gs.turn = lw.who; gs.msg = `${ctx.names[who]} itiraz etti: "${lw.w}" sözlükte bulunamadı, geçersiz sayıldı. ${ctx.names[lw.who]} yeni bir kelime bulmalı.`; startTimer(); }
     } else if (a.k === 'tick' && gs.started && !gs.lost && ctx.now() > gs.endsAt) { gs.lost = gs.turn; ctx.award(other(gs.turn), 1, 'Zincir galibiyeti'); ctx.win(other(gs.turn)); }
     else if (a.k === 'again' && gs.lost) { const n = chain.init(); n.turn = other(gs.lost); return n; }
     return gs;
@@ -279,14 +288,14 @@ const chain = {
      ${gs.lost ? `${result(v, gs, other(gs.lost))}<p class="muted center-t">${gs.lost === v.me && !v.local ? 'Süren doldu.' : `${N(v, gs.lost)} süresinde kelime bulamadı.`}</p><div class="center"><button class="btn pri" data-again>Yeni zincir</button></div>` : turnLine(v, gs.turn, `: "${esc(L)}" ile başlayan bir kelime`)}
      ${my ? `<form class="row guess-f"><label class="vh" for="wIn">Kelimen</label><input id="wIn" autocomplete="off" autocapitalize="off" maxlength="30" placeholder="${esc(L)} ile başlayan kelime"><button class="btn pri">Gönder</button></form>` : ''}
      ${gs.msg ? `<p class="note">${esc(gs.msg)}</p>` : ''}
-     ${!gs.lost && prev.who && prev.who !== v.me ? `<div class="row"><button class="btn sm" data-obj>İtiraz et: "${esc(prev.w)}" gerçek bir kelime değil</button></div>` : ''}
+     ${!gs.lost && prev.who && prev.who !== v.me ? (prev.ok === true ? `<p class="muted sm center-t dict-ok">✓ "${esc(prev.w)}" TDK sözlüğünde var</p>` : `<div class="row"><button class="btn sm ${prev.ok === false ? 'pri' : ''}" data-obj>${prev.ok === false ? `"${esc(prev.w)}" sözlükte yok, itiraz et` : `İtiraz et: "${esc(prev.w)}" gerçek bir kelime değil`}</button></div>`) : ''}
      <p class="muted sm center-t">Zincir: <b>${gs.count}</b> kelime · süresi dolan kaybeder, diğeri 1 puan alır</p>
-     <ol class="chain">${gs.words.slice().reverse().map((x, i) => `<li class="${x.who ? 'p' + x.who : ''} ${i === 0 && x.who && flip ? 'new' : ''}"><span>${esc(x.w)}</span><small>${x.who ? esc(v.name(x.who)) : 'başlangıç'}</small></li>`).join('')}</ol>`;
+     <ol class="chain">${gs.words.slice().reverse().map((x, i) => `<li class="${x.who ? 'p' + x.who : ''} ${i === 0 && x.who && flip ? 'new' : ''}"><span>${esc(x.w)}${x.ok === true ? ' <i class="tdk" title="TDK sözlüğünde var">✓</i>' : x.ok === false ? ' <i class="tdk no" title="Sözlükte bulunamadı">?</i>' : ''}</span><small>${x.who ? esc(v.name(x.who)) : 'başlangıç'}</small></li>`).join('')}</ol>`;
     const f = root.querySelector('form'); if (f) { f.onsubmit = e => { e.preventDefault(); const i = f.querySelector('input'); if (i.value.trim()) v.act({ k: 'word', w: i.value }); i.value = ''; }; if (hadFocus || flip) f.querySelector('input').focus({ preventScroll: true }); }
     const ob = root.querySelector('[data-obj]'); if (ob) ob.onclick = () => v.act({ k: 'object' });
     const ag = root.querySelector('[data-again]'); if (ag) ag.onclick = () => v.act({ k: 'again' });
     clearInterval(root._tm); const t = root.querySelector('#cTime');
-    const upd = () => { if (!gs.started || gs.lost) { t.innerHTML = gs.started ? '' : '<small class="muted">süre ilk kelimeyle başlar</small>'; return; } const s = Math.max(0, Math.ceil((gs.endsAt - v.now()) / 1000)); t.innerHTML = `<span class="ring" style="--p:${Math.max(0, Math.min(1, (gs.endsAt - v.now()) / CHAIN_MS))}"><b>${s}</b></span>`; t.classList.toggle('low', s <= 5); };
+    const upd = () => { if (!gs.started || gs.lost) { t.innerHTML = gs.started ? '' : '<small class="muted">süre ilk kelimeyle başlar</small>'; return; } const s = Math.max(0, Math.ceil((gs.endsAt - v.now()) / 1000)); t.innerHTML = `<span class="ring" style="--p:${Math.max(0, Math.min(1, (gs.endsAt - v.now()) / CHAIN_MS))}"><b>${s}</b></span>`; t.classList.toggle('low', s <= 3); };
     upd(); root._tm = setInterval(upd, 300);
   }
 };

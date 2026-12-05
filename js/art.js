@@ -48,7 +48,7 @@ export const HOWTO = {
   c4: ['Sırası gelen, taşını bırakmak istediği sütuna dokunur; taş en alta düşer.', 'Dört taşını yan yana, üst üste ya da çapraz dizen kazanır.', 'Rakibin dizmek üzereyse önünü kesmeyi unutma!'],
   rps: ['İkiniz de aynı anda gizlice Taş, Kağıt ya da Makas seçin.', 'Taş makası, makas kağıdı, kağıt taşı yener.', 'İlk 3 eli alan maçı kazanır.'],
   draw: ['Çizen, üç kelimeden birini seçer: kolay, orta ya da zor.', 'Kelimeyi çizer; diğeri ekrandaki çizimi görüp tahminini yazar. Yazı ve harf çizmek yok!', 'Bilinirse ikiniz de puan alırsınız. Zor kelime daha çok puan getirir.'],
-  chain: ['Ekrandaki son kelimenin son harfiyle başlayan yeni bir kelime yazın.', 'Her kelime için 20 saniyeniz var; süre dolunca diğeri kazanır.', 'Uydurma kelimeye "İtiraz et" diyebilirsiniz.'],
+  chain: ['Ekrandaki son kelimenin son harfiyle başlayan yeni bir kelime yazın.', 'Her kelime için 10 saniyeniz var; süre dolunca diğeri kazanır.', 'Kelime TDK sözlüğünde yoksa "İtiraz et" ile geçersiz saydırabilirsiniz.'],
   about: ['Sorular sırayla ikinizden biri hakkındadır.', 'Soru kimin hakkındaysa o kendi gerçek cevabını gizlice seçer; diğeri onun ne seçtiğini tahmin eder.', 'Cevaplar aynı anda açılır. Doğru tahmin puan getirir; oyun sonunda kim kimi daha iyi tanıyor görürsünüz.'],
   wyr: ['Ekranda iki seçenek çıkar: "Hangisini seçerdin?"', 'İkiniz de kendi tercihinizi gizlice seçin; cevaplar aynı anda açılır.', 'Aynı şeyi seçerseniz ikiniz de puan alırsınız. Uyum oranınız ekranın üstünde görünür.']
 };

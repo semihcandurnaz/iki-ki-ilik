@@ -511,3 +511,8 @@ body::after{background:#c4b5fd;bottom:-30vmax;right:-25vmax;animation:drift 46s 
 a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center}
 .note+a.btn.big+.btn.big{margin-top:8px}
 .priv{max-height:62vh;overflow:auto;text-align:left;font-size:14px;line-height:1.55}.priv h1{font-size:22px;margin:0 0 8px}.priv h2{font-size:16px;margin:14px 0 4px}
+/* çizim alanı: kare ve geniş (telefonda kenarlara kadar), ekran yüksekliğine sığar */
+.canvas-wrap{aspect-ratio:1/1;width:min(100%,62vh);margin-inline:auto}
+@media(max-width:620px){.card.g-draw{padding:12px 10px}.card.g-draw .canvas-wrap{width:min(100%,60vh);border-radius:14px}.tools .btn.sm{padding:0 10px}}
+.tdk{font-style:normal;font-size:12px;font-weight:700;color:var(--ok);margin-left:4px}.tdk.no{color:var(--pri-d)}
+.dict-ok{color:var(--ok)!important;font-weight:600}

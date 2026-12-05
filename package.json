@@ -4,7 +4,7 @@
   "private": true,
   "description": "Aşgım: iki kişi, iki telefon, aynı anda oynanan oyunlar",
   "scripts": {
-    "www": "rm -rf www && mkdir www && cp -r index.html gizlilik.html manifest.webmanifest css js icons fonts www/ && mkdir -p www/js/vendor && cp node_modules/peerjs/dist/peerjs.min.js www/js/vendor/"
+    "www": "rm -rf www && mkdir www && cp -r index.html gizlilik.html manifest.webmanifest css js icons fonts data www/ && mkdir -p www/js/vendor && cp node_modules/peerjs/dist/peerjs.min.js www/js/vendor/"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",

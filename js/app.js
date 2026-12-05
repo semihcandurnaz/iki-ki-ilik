@@ -77,7 +77,7 @@ function dispatch(a, who) {
 function broadcast() { if (!LOCAL) { N.send('sync', { L, hostNow: Date.now() }); saveSess(); } }
 // ---------- oturum kurtarma: sayfa yenilenir, tarayıcı sekmeyi kapatır ya da telefon uygulamayı arka planda öldürürse
 // aynı odaya kendiliğinden geri dönülür (oda sahibi oyun durumunu da geri yükler) ----------
-const SESS_MAX = 20 * 60 * 1000;
+const SESS_MAX = 3 * 60 * 60 * 1000;   // 3 saat içinde dönülürse oyun kaldığı yerden sürer
 let sessT = 0, leaving = false;
 function saveSess(force) {
   if (LOCAL || !me || !N.net.code) return;
@@ -111,7 +111,7 @@ N.on('__connected', () => { if (me === 'g') N.send('hello', { name: myName() || 
 N.on('__disconnected', () => { netBar(); });
 N.on('__end', () => { if (LOCAL || !me) return; endSess(false); N.leave(); me = null; L = null; screen = 'home'; busy = false; err = 'Partnerin odadan çıktı. Yeni bir oda kurabilir ya da arkadaşını tekrar davet edebilirsin.'; render(); });
 N.on('__full', () => { endSess(false); N.leave(); me = null; L = null; screen = 'home'; err = 'Bu odada zaten iki kişi var.'; render(); });
-N.onStatus(() => netBar());
+N.onStatus(() => { netBar(); const d = document.querySelector('.top .who .dot'); if (d && !LOCAL) d.classList.toggle('on', !!N.net.connected); });
 // birlikte oynanan kişiyi arkadaşlara ekle (ilk seferde haber ver)
 function befriend(code, nm) { const r = F.add(code, nm, true); if (r === true) FX.toast(`💞 <b>${esc(nm)}</b> arkadaşlarına eklendi`, 'Bir dahaki sefere tek dokunuşla davet edebilirsin.'); }
 
@@ -407,7 +407,7 @@ if (!IN_APP && IS_ANDROID && qsCode && !LOCAL && !new URLSearchParams(location.s
 async function restoreSess() {
   const ss = store.get('oturum', null);
   if (!ss || !ss.code || Date.now() - ss.t > SESS_MAX || (qsCode && qsCode.toUpperCase() !== ss.code)) { if (ss) store.set('oturum', null); return false; }
-  if (ss.me === 'g') { joinRoom(ss.code); return true; }
+  if (ss.me === 'g') { joinRoom(ss.code).then(() => { if (me === 'g') FX.toast('Odaya geri dönüldü', 'Oyun kaldığı yerden devam ediyor.'); }); return true; }
   if (ss.me === 'h' && ss.L) {
     me = 'h'; L = ss.L; L.ver += 1000; seenEv = L.evn; screen = 'room'; busy = true; render();
     for (let i = 0; i < 8; i++) {

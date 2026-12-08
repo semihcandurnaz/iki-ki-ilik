@@ -615,3 +615,59 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .tz-btn{margin-bottom:16px}
 .score-row.sr2>span:first-child,.score-row.sr2>span:last-child{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.score-row.sr2>span:last-child{justify-content:flex-end}
 .score-row.sr2 .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+/* ===================== v1.4.1: sade ana sayfa, ızgara lobi, net sonuçlar ===================== */
+/* Ana sayfa: kompakt başlık */
+.hero{grid-template-columns:auto 1fr;padding:14px 0 12px;row-gap:6px}
+.hero .hero-logo{grid-row:1 / span 2}.hero h1{grid-column:2;font-size:clamp(22px,6vw,30px);max-width:none;margin:0;line-height:1.15}
+.hero .lead{grid-column:1/-1;font-size:15px;margin:4px 0 0}
+.hero-logo svg{width:54px;height:54px}
+/* Nasıl oynayacağız: sekmeli tek kart */
+.card.play{padding:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:16px;padding:4px;gap:4px;margin-bottom:14px}
+.tabs button{font:inherit;font-weight:700;font-size:14.5px;border:0;background:none;color:var(--mute);border-radius:12px;padding:10px 6px;cursor:pointer;transition:background .2s,color .2s}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px #db277722}
+.tabp{animation:rise .3s ease-out}.tabp .btn.mk{font-size:18px;min-height:58px}.tabp .btn.mk span{margin-right:6px}
+.or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--mute);font-size:13px;font-weight:600}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+/* Lobi: iki sütunlu oyun kutucukları */
+.glist{grid-template-columns:1fr 1fr;gap:10px}
+.gcard{grid-template-columns:1fr;justify-items:center;text-align:center;padding:12px 10px 14px;min-height:0;row-gap:6px}
+.gc-art svg{width:min(100%,120px)}
+.gc-t{justify-items:center}.gc-t b{font-size:15.5px;line-height:1.2}
+.gc-t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35}
+.gcard em{top:8px;right:8px;font-size:11px}
+@media(max-width:620px){.gcard{grid-template-columns:1fr;min-height:0}.gc-art svg{width:min(100%,110px)}}
+@media(min-width:760px){.glist{grid-template-columns:repeat(3,1fr)}}
+/* Net sonuç kartları */
+.fin{text-align:center;border-radius:22px;padding:18px 14px;margin:8px 0 14px;background:linear-gradient(160deg,#fff7ed,#fdf2f8);border:2px solid #fde68a;animation:show .5s cubic-bezier(.2,1.4,.4,1)}
+.fin.lost{background:var(--soft);border-color:var(--line)}.fin.draw{border-color:var(--line)}
+.fin-ic{font-size:46px;line-height:1;animation:pop .6s cubic-bezier(.2,1.6,.4,1) .15s both}
+.fin h3{font:900 clamp(24px,7vw,30px) Nunito,sans-serif;margin:8px 0 4px;color:var(--ink)}
+.fin .fin-w{font:800 18px Nunito,sans-serif;color:var(--pri-d);margin:0 0 8px}
+.fin .fin-l{margin:0;color:var(--mute);font-weight:600;font-size:14.5px}
+.rcard{display:grid;gap:8px;margin:6px 0 16px;animation:rise .4s ease-out}
+.rcard>b{text-align:center;font:800 20px Nunito,sans-serif;background:var(--soft);border-radius:18px;padding:14px}.rcard>small{text-align:center;color:var(--mute)}
+.rc-w{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;background:linear-gradient(160deg,#fef9c3,#fdf2f8);border:2px solid #facc15;border-radius:18px;padding:14px 16px}
+.rc-w .rc-ic{grid-row:1/3;font-size:34px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}.rc-w b{font:900 20px Nunito,sans-serif}.rc-w small{color:#92400e;font-weight:600}
+.rc-l{display:flex;justify-content:space-between;gap:10px;background:var(--soft);border-radius:14px;padding:10px 16px;color:var(--mute);font-weight:600}.rc-l span{color:var(--ink)}
+.rc-tgt{text-align:center;margin:2px 0 8px;color:var(--mute)}.rc-tgt b{color:var(--ink);font:800 20px Nunito,sans-serif}
+/* Hafıza: doğru bildin bildirimi */
+.sim-ok{height:0;margin:0;overflow:visible;text-align:center;opacity:0;pointer-events:none;position:relative;z-index:2}
+.sim-ok.show{opacity:1;animation:okIn 2.2s ease both}
+.sim-ok{font:800 18px Nunito,sans-serif;color:#15803d}.sim-ok span{display:block;font:600 14px Inter,sans-serif;color:var(--ink)}
+@keyframes okIn{0%{opacity:0;transform:translateY(8px) scale(.9)}12%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+.sim.good{animation:good .9s ease-out}@keyframes good{0%{filter:none}30%{filter:drop-shadow(0 0 18px #22c55e) brightness(1.1)}100%{filter:none}}
+#simTurn{min-height:24px}
+/* Halat turu */
+.tug-round{text-align:center;margin:0 0 6px;font-weight:700;color:var(--mute)}.tug-round b{font:900 20px Nunito,sans-serif}
+/* Emoji Bilmece: kategori net */
+.emo-cat{display:grid;justify-items:center;gap:2px;background:var(--card);border-radius:16px;padding:8px 12px;margin:-2px -2px 8px;box-shadow:0 2px 10px #db27771a}
+.emo-cat small{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute)}
+.emo-cat b{font:900 clamp(20px,6vw,26px) Nunito,sans-serif;color:var(--pri-d)}
+.emo-meta .lv{font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:#dcfce7;color:#15803d}
+.lv3{background:#fef3c7!important;color:#b45309!important}.lv4{background:#ffedd5!important;color:#c2410c!important}.lv5{background:#fee2e2!important;color:#b91c1c!important}
+.emo-who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.emo-who>div{display:grid;justify-items:center;gap:2px;border-radius:16px;padding:10px;background:var(--soft);min-width:0}
+.emo-who>div.ok{background:#dcfce7}.emo-who span{font:900 22px Nunito,sans-serif}.emo-who .ok span{color:#15803d}.emo-who .no span{color:#b91c1c}
+.emo-who b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.emo-who small{color:var(--mute);font-weight:600}
+section.hero>h1{grid-column:2!important;grid-row:1;align-self:center}section.hero>.hero-logo{grid-row:1!important}

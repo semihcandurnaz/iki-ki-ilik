@@ -212,6 +212,7 @@ function friendRows() {
       <button class="btn sm ${st === 'on' ? 'pri' : ''}" data-inv="${f.id}" ${busy ? 'disabled' : ''}>${st === 'on' ? 'Oyna' : 'Davet et'}</button><button class="btn sm ghost" data-del="${f.id}" aria-label="${esc(nm)} adlı arkadaşı sil">×</button></li>`;
   }).join('')}</ul>`;
 }
+let homeTab = 'two';
 function home() {
   const st = stats();
   shell(`<section class="hero"><div class="hero-logo" aria-hidden="true">${LOGO}</div><h1>İki kişi, iki telefon, tek oyun</h1><p class="lead">Sevgilinle, arkadaşınla ya da kardeşinle aynı anda, kendi telefonlarınızdan oynayın. Üyelik yok; arkadaşın bir kez eklenince tek dokunuşla davet edersin.</p></section>
@@ -220,13 +221,20 @@ function home() {
     ${qsCode ? `<p class="note">Sana <b>${esc(qsCode)}</b> kodlu bir oda daveti geldi.</p>${window.__appLink ? `<a class="btn pri big" href="${esc(window.__appLink)}">Uygulamada aç</a><button class="btn big" id="jq">Tarayıcıda katıl</button>` : '<button class="btn pri big" id="jq">Odaya katıl</button>'}` : ''}
     ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
    </section>
-   ${`<section class="card friends"><div class="card-h"><h2>Arkadaşların</h2><button class="btn sm" id="addF">+ Arkadaş ekle</button></div><div id="fRows">${friendRows()}</div></section>`}
-   <section class="card"><div class="two"><div><h2>Oda kur</h2><p class="muted">Kod oluşur, linki partnerine gönderirsin.</p><button class="btn ${qsCode ? '' : 'pri'} big" id="mk" ${busy ? 'disabled' : ''}>Oda oluştur</button></div>
-     <div><h2>Odaya katıl</h2><p class="muted">Sana gelen 5 harfli kodu yaz.</p><form id="jf" class="row"><label class="vh" for="cd">Oda kodu</label><input id="cd" maxlength="5" placeholder="KOD" autocomplete="off" autocapitalize="characters" class="codein"><button class="btn" ${busy ? 'disabled' : ''}>Katıl</button></form></div></div></section>
-   <section class="card local">
-    <h2>Tek telefonda oyna</h2><p class="muted">Yan yanaysanız internet ve ikinci telefon gerekmez. Telefonu sırayla elden ele verin; gizli seçimlerde ekran perdelenir.</p>
-    <form id="lf" class="row"><label class="vh" for="n2">İkinci oyuncunun adı</label><input id="n2" maxlength="20" placeholder="İkinci oyuncunun adı" value="${esc(store.get('name2', ''))}"><button class="btn pri">Başla</button></form>
+   <section class="card play">
+    <div class="tabs" role="tablist"><button role="tab" class="${homeTab === 'two' ? 'on' : ''}" data-tab="two">📱📱 İki telefon</button><button role="tab" class="${homeTab === 'one' ? 'on' : ''}" data-tab="one">📱 Tek telefon</button></div>
+    <div class="tabp" data-p="two" ${homeTab === 'two' ? '' : 'hidden'}>
+     <button class="btn ${qsCode ? '' : 'pri'} big mk" id="mk" ${busy ? 'disabled' : ''}><span>✨</span> Oda oluştur</button>
+     <p class="muted sm center-t">Kod oluşur, linki partnerine gönderirsin.</p>
+     <div class="or"><span>ya da koda katıl</span></div>
+     <form id="jf" class="row"><label class="vh" for="cd">Oda kodu</label><input id="cd" maxlength="5" placeholder="KOD" autocomplete="off" autocapitalize="characters" class="codein"><button class="btn" ${busy ? 'disabled' : ''}>Katıl</button></form>
+    </div>
+    <div class="tabp" data-p="one" ${homeTab === 'one' ? '' : 'hidden'}>
+     <p class="muted sm">Yan yanaysanız internet ve ikinci telefon gerekmez. Gizli seçimlerde ekran perdelenir, telefonu sırayla verirsiniz.</p>
+     <form id="lf" class="row"><label class="vh" for="n2">İkinci oyuncunun adı</label><input id="n2" maxlength="20" placeholder="İkinci oyuncunun adı" value="${esc(store.get('name2', ''))}"><button class="btn pri">Başla</button></form>
+    </div>
    </section>
+   ${`<section class="card friends"><div class="card-h"><h2>Arkadaşların</h2><button class="btn sm" id="addF">+ Arkadaş ekle</button></div><div id="fRows">${friendRows()}</div></section>`}
    ${st.pts || st.badges.length ? levelCard() : ''}
    <h2 class="grp">Oyunlar</h2><p class="muted sm">Nasıl oynandığını görmek için bir oyuna dokun.</p>
    <section class="gprev">${GAMES.map((g, i) => `<button class="gp art-${g.id}" data-how="${g.id}" style="--i:${i}"><span class="gp-art">${ART[g.id]}</span><b>${esc(g.name)}</b></button>`).join('')}</section>`, { key: 'home' });
@@ -243,6 +251,7 @@ function home() {
   const jq = $('#jq'); if (jq) jq.onclick = () => { if (need()) joinRoom(qsCode); };
   app.querySelectorAll('[data-how]').forEach(b => b.onclick = () => howto(b.dataset.how));
   $('#addF').onclick = addFriendModal;
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { homeTab = b.dataset.tab; app.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); app.querySelectorAll('.tabp').forEach(p => p.hidden = p.dataset.p !== homeTab); });
   wireFriends();
 }
 function wireFriends() {

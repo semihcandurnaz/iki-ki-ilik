@@ -12,6 +12,17 @@ const you = (v, w) => !v.local && w === v.me;
 const first = s => String(s).trim().split(/\s+/)[0];
 const WIN = (v, w) => you(v, w) ? 'Kazandın!' : `${N(v, w)} kazandı!`;
 const result = (v, w) => w ? `<p class="turn big ${w === v.me || v.local ? 'mine' : 'lost'}">${WIN(v, w)}${!v.local && w !== v.me ? '<span class="sub">Bir dahaki sefere! Rövanş ister misin?</span>' : ''}</p>` : '<p class="turn big">Berabere!<span class="sub">Kimse kaybetmedi, bir tur daha?</span></p>';
+// Net sonuç kartı: kazanan büyük, kaybeden altında; sayı kalabalığı yok
+const finalCard = (v, w, sub = {}) => {
+  if (!w) return `<div class="fin draw"><div class="fin-ic">🤝</div><h3>Berabere!</h3>${sub.d ? `<p>${sub.d}</p>` : ''}</div>`;
+  const l = other(w), wn = you(v, w) ? 'Sen kazandın!' : `${N(v, w)} kazandı!`, ln = you(v, l) ? 'Sen kaybettin' : `${N(v, l)} kaybetti`;
+  return `<div class="fin ${you(v, w) || v.local ? 'won' : 'lost'}"><div class="fin-ic">${you(v, l) ? '💪' : '🏆'}</div><h3>${wn}</h3>${sub.w ? `<p class="fin-w">${sub.w}</p>` : ''}<p class="fin-l">${ln}${sub.l ? ` · ${sub.l}` : ''}</p></div>`;
+};
+const roundCard = (v, w, sub = {}) => {
+  if (!w) return `<div class="rcard"><b>Bu tur berabere</b>${sub.d ? `<small>${sub.d}</small>` : ''}</div>`;
+  const l = other(w);
+  return `<div class="rcard"><div class="rc-w"><span class="rc-ic">🏆</span><b>${you(v, w) ? 'Turu sen aldın' : `Turu ${N(v, w)} aldı`}</b>${sub.w ? `<small>${sub.w}</small>` : ''}</div><div class="rc-l"><span>${you(v, l) ? 'Sen' : N(v, l)}</span>${sub.l ? `<small>${sub.l}</small>` : ''}</div></div>`;
+};
 const trLow = s => String(s).toLocaleLowerCase('tr-TR').trim();
 const plain = s => trLow(s).replace(/[çğıöşüâîû]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' }[c])).replace(/[^a-z0-9]+/g, '');
 const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
@@ -36,15 +47,15 @@ function tone(f, ms = 220) {
 }
 
 // ======================= HALAT ÇEKME =======================
-const TUG_MS = 10000, TUG_LINE = 36, TUG_MAX_BATCH = 25;
+const TUG_MS = 10000, TUG_LINE = 36, TUG_MAX_BATCH = 25, TUG_WIN = 5;
 const tug = {
-  id: 'tug', name: 'Halat Çekme', desc: '10 saniye boyunca olabildiğince hızlı dokun; mendili kendi tarafına çeken kazanır.',
-  init: () => ({ ready: { h: false, g: false }, startAt: 0, endAt: 0, taps: { h: 0, g: 0 }, fin: false, w: null, n: 0 }),
+  id: 'tug', name: 'Halat Çekme', desc: 'Her tur 10 saniye: hızlı dokun, mendili kendi tarafına çek. 5 turu ilk alan kazanır.',
+  init: () => ({ ready: { h: false, g: false }, startAt: 0, endAt: 0, taps: { h: 0, g: 0 }, fin: false, w: null, n: 0, rw: { h: 0, g: 0 }, round: 1, done: null }),
   seat: () => null,
   reduce(gs, a, who, ctx) {
     const now = ctx.now();
     const begin = () => { gs.startAt = now + 3200; gs.endAt = gs.startAt + TUG_MS; gs.taps = { h: 0, g: 0 }; gs.fin = false; gs.w = null; };
-    const finish = w => { gs.fin = true; gs.w = w; if (w) { ctx.award(w, 1, 'Halat galibiyeti'); ctx.win(w); } else ctx.draw(); };
+    const finish = w => { gs.fin = true; gs.w = w; if (w) gs.rw[w]++; if (w && gs.rw[w] >= TUG_WIN) { gs.done = w; ctx.award(w, 1, 'Halat galibiyeti'); ctx.win(w); } };
     if (a.k === 'ready' && !gs.startAt) { gs.ready[who] = true; if (gs.ready.h && gs.ready.g) begin(); }
     else if (a.k === 'tap' && gs.startAt && !gs.fin && now >= gs.startAt - 250 && now <= gs.endAt + 600) {
       gs.taps[who] += Math.max(0, Math.min(TUG_MAX_BATCH, a.n | 0)); gs.n++;
@@ -52,14 +63,15 @@ const tug = {
       if (Math.abs(d) >= TUG_LINE) finish(d > 0 ? 'h' : 'g');
     }
     else if (a.k === 'tick' && gs.startAt && !gs.fin && now > gs.endAt + 700) { const d = gs.taps.h - gs.taps.g; finish(d > 0 ? 'h' : d < 0 ? 'g' : null); }
-    else if (a.k === 'again' && gs.fin) { const n = tug.init(); n.ready = { h: false, g: false }; return n; }
+    else if (a.k === 'next' && gs.fin && !gs.done) { gs.round++; begin(); }
+    else if (a.k === 'again' && gs.done) { const n = tug.init(); return n; }
     return gs;
   },
   tick: (gs, now) => gs.startAt && !gs.fin && now > gs.endAt + 700,
   view(root, gs, v) {
     root._gs = gs; root._v = v;
     const phase = !gs.startAt ? 'lobby' : gs.fin ? 'done' : 'play';
-    const key = phase + (phase === 'lobby' ? JSON.stringify(gs.ready) : '') + (gs.fin ? gs.w : '') + gs.startAt;
+    const key = phase + (phase === 'lobby' ? JSON.stringify(gs.ready) : '') + (gs.fin ? gs.w + gs.done : '') + gs.startAt;
     if (root._k !== key) { root._k = key; tugBuild(root, gs, v, phase); }
     tugUpdate(root);
   }
@@ -76,19 +88,26 @@ function tugBuild(root, gs, v, phase) {
   if (phase === 'lobby') {
     root.innerHTML = `${rope}<p class="turn">${gs.ready[v.me] && !v.local ? `${N(v, v.other)} bekleniyor…` : 'İkiniz de hazır olunca 3-2-1 ile başlar.'}</p>
       <div class="center">${v.local ? '<button class="btn pri big" data-go>Başlat</button>' : `<button class="btn pri big" data-go ${gs.ready[v.me] ? 'disabled' : ''}>${gs.ready[v.me] ? 'Hazırsın ✓' : 'Hazırım'}</button>`}</div>
-      <p class="muted sm center-t">Mendil kimin çizgisine geçerse o anında kazanır. Süre bitince mendil kimin tarafındaysa o kazanır.</p>`;
+      <p class="muted sm center-t">Her tur 10 saniye. Mendili kendi çizgine geçiren ya da süre bitince önde olan turu alır. 5 turu ilk alan kazanır.</p>`;
     root.querySelector('[data-go]').onclick = () => { if (v.local) { v.act({ k: 'ready', as: 'h' }); v.act({ k: 'ready', as: 'g' }); } else v.act({ k: 'ready' }); };
     return;
   }
   if (phase === 'done') {
-    root.innerHTML = `${rope}${result(v, gs.w)}<p class="muted center-t">Dokunuşlar: ${N(v, L)} <b>${gs.taps[L]}</b> · ${N(v, R)} <b>${gs.taps[R]}</b></p><div class="center"><button class="btn pri" data-again>Rövanş</button></div>`;
-    root.querySelector('[data-again]').onclick = () => v.act({ k: 'again' });
+    const w = gs.w, l = w && other(w);
+    if (gs.done) {
+      root.innerHTML = `${scoreRow(v, gs.rw, `ilk ${TUG_WIN} turu alan kazanır`)}${finalCard(v, gs.done, { w: `${gs.rw[gs.done]} – ${gs.rw[other(gs.done)]}` })}<div class="center"><button class="btn pri" data-again>Rövanş</button></div>`;
+      root.querySelector('[data-again]').onclick = () => v.act({ k: 'again' }); return;
+    }
+    root.innerHTML = `${scoreRow(v, gs.rw, `ilk ${TUG_WIN} turu alan kazanır`)}${rope}${roundCard(v, w, w ? { w: `${gs.taps[w]} dokunuş`, l: `${gs.taps[l]} dokunuş` } : { d: 'İkiniz de aynı güçte çektiniz.' })}
+      <div class="center"><button class="btn pri big" data-next>${gs.round + 1}. tura başla</button></div>`;
+    root.querySelector('[data-next]').onclick = () => v.act({ k: 'next' });
     return;
   }
   // oyun: dokunma alanları (tek telefonda iki alan; üstteki ters çevrilmiş)
   const pad = (w, top) => `<button class="tug-pad c${w} ${top ? 'top' : ''}" data-w="${w}" aria-label="${esc(v.name(w))} için çek"><span class="tp-in"><b>ÇEK!</b><small>${v.local ? esc(v.name(w)) : 'Hızlı hızlı dokun'}</small></span></button>`;
-  root.innerHTML = v.local ? `<div class="tug-split">${pad('g', true)}${rope}<p class="tug-count" id="tugCount"></p>${pad('h', false)}</div>`
-    : `${rope}<p class="tug-count" id="tugCount"></p>${pad(v.me, false)}`;
+  const rs = `<p class="tug-round">${gs.round}. tur · <b class="c${L}">${gs.rw[L]}</b> – <b class="c${R}">${gs.rw[R]}</b></p>`;
+  root.innerHTML = v.local ? `<div class="tug-split">${pad('g', true)}${rs}${rope}<p class="tug-count" id="tugCount"></p>${pad('h', false)}</div>`
+    : `${rs}${rope}<p class="tug-count" id="tugCount"></p>${pad(v.me, false)}`;
   // dokunuşlar biriktirilip 120 ms'de bir gönderilir; düğme oyun boyunca yeniden çizilmez
   const pend = { h: 0, g: 0 }; root._pend = pend;
   root.querySelectorAll('.tug-pad').forEach(b => {
@@ -183,9 +202,8 @@ const emoji = {
     const typed = root.querySelector('#emIn') ? root.querySelector('#emIn').value : '';
     const hadFocus = document.activeElement && document.activeElement.id === 'emIn';
     clearInterval(root._tm);
-    const stars = '★'.repeat(lv) + '☆'.repeat(5 - lv);
     const head = `${scoreRow(v, gs.pts, `Bulmaca ${Math.min(gs.i + 1, EMOJI_ROUNDS())}/${gs.list.length}`)}`;
-    if (gs.done) { root.innerHTML = `${head}${result(v, gs.done === 'draw' ? null : gs.done)}<div class="center"><button class="btn pri" data-again>Yeni 10 bulmaca</button></div>`; root.querySelector('[data-again]').onclick = () => v.act({ k: 'again' }); return; }
+    if (gs.done) { const dw = gs.done === 'draw' ? null : gs.done; root.innerHTML = `${head}${finalCard(v, dw, dw ? { w: `${gs.pts[dw]} – ${gs.pts[other(dw)]} puan` } : { d: `${gs.pts.h} – ${gs.pts.g} puan` })}<div class="center"><button class="btn pri" data-again>Yeni 10 bulmaca</button></div>`; root.querySelector('[data-again]').onclick = () => v.act({ k: 'again' }); return; }
     if (!gs.started) {
       root.innerHTML = `${head}<div class="emo-card intro-c"><p class="emo-big">🎬🍝🌍</p><p>Her bulmacada emojiler bir şeyi anlatır: film, dizi, yemek, yer, deyim ya da atasözü. Kategori üstte yazar.</p><p class="muted sm">Bilen 1 puan, ilk bilen +1 puan alır. Süre yarılanınca ipucu açılır. Bulmacalar kolaydan zora gider.</p></div><div class="center"><button class="btn pri big" data-start>Başla</button></div>`;
       root.querySelector('[data-start]').onclick = () => v.act({ k: 'start' }); return;
@@ -193,11 +211,12 @@ const emoji = {
     const me = seat, o = other(me);
     const status = w => gs.solved[w] ? `<span class="pill ok">✓ bildi${gs.first === w ? ' · ilk!' : ''}</span>` : gs.pass[w] ? '<span class="pill">pas</span>' : '<span class="pill wait">düşünüyor…</span>';
     root.innerHTML = `${head}
-      <div class="emo-card ${newQ ? 'enter' : ''}"><div class="emo-meta"><span class="cat">${esc(cat)}</span><span class="stars" title="Zorluk">${stars}</span><span class="timer" id="emT"></span></div>
+      <div class="emo-card ${newQ ? 'enter' : ''}"><div class="emo-cat"><small>Kategori</small><b>${CAT_IC[cat] || '❓'} ${esc(cat)}</b></div>
+        <div class="emo-meta"><span class="lv lv${lv}">${LV_TXT[lv]}</span><span class="timer" id="emT"></span></div>
         <p class="emo-big" aria-label="Emoji bulmacası">${graphemes(emo).map((s, i) => `<span style="--i:${i}">${s}</span>`).join('')}</p>
         <p class="emo-hint" id="emH" hidden></p></div>
       ${gs.reveal ? `<div class="emo-ans"><small>Cevap</small><b>${esc(ans.toLocaleUpperCase('tr-TR'))}</b></div>
-          <p class="center-t">${v.local ? `${N(v, 'h')} ${gs.solved.h ? '✓' : '✗'} · ${N(v, 'g')} ${gs.solved.g ? '✓' : '✗'}` : `${gs.solved[me] ? 'Bildin! 🎉' : 'Bu sefer olmadı.'} ${N(v, o)} ${gs.solved[o] ? 'de bildi.' : 'bilemedi.'}`}</p>
+          <div class="emo-who">${['h', 'g'].map(w => `<div class="${gs.solved[w] ? 'ok' : 'no'}"><span>${gs.solved[w] ? '✓' : '✗'}</span><b>${you(v, w) ? 'Sen' : N(v, w)}</b><small>${gs.solved[w] ? (gs.first === w ? 'ilk bilen · +2' : 'bildi · +1') : gs.pass[w] ? 'pas geçti' : 'bilemedi'}</small></div>`).join('')}</div>
           <div class="center"><button class="btn pri" data-next>${gs.i + 1 >= gs.list.length ? 'Sonucu gör' : 'Sonraki bulmaca'}</button></div>`
         : `${v.local ? `<div class="seg" role="tablist" aria-label="Tahmin eden">${['h', 'g'].map(w => `<button class="${w === me ? 'on' : ''}" data-seat="${w}" ${gs.solved[w] || gs.pass[w] ? 'disabled' : ''}>${esc(v.name(w))} ${gs.solved[w] ? '✓' : ''}</button>`).join('')}</div>` : `<p class="center-t sm emo-st">${N(v, o)} ${status(o)}</p>`}
           ${gs.solved[me] ? `<p class="turn mine">Bildin! ${v.local ? '' : `${N(v, o)} bekleniyor…`}</p>` : gs.pass[me] ? `<p class="turn">Pas geçtin. ${v.local ? '' : `${N(v, o)} bekleniyor…`}</p>` :
@@ -222,6 +241,8 @@ const emoji = {
   }
 };
 const EMOJI_ROUNDS = () => EMO_ROUNDS;
+const CAT_IC = { 'Film': '🎬', 'Türk filmi': '🎬', 'Çizgi film': '🧸', 'Dizi': '📺', 'Masal': '📖', 'Yemek': '🍽️', 'Yiyecek': '🍽️', 'Tatlı': '🍰', 'İçecek': '🥤', 'Atasözü': '📜', 'Deyim': '💬', 'Meslek': '👷', 'Yer': '📍', 'Şehir': '🏙️', 'Ülke': '🌍', 'Gelenek': '🎉', 'Kutlama': '🎉', 'Kavram': '💡', 'Etkinlik': '🎯', 'Eşya': '🧰', 'Bitki': '🌱', 'Doğa': '🌿', 'Kış': '❄️', 'Zaman': '🕰️' };
+const LV_TXT = ['', 'Çok kolay', 'Kolay', 'Orta', 'Zor', 'Çok zor'];
 const graphemes = s => { try { if (Intl.Segmenter) return [...new Intl.Segmenter('tr', { granularity: 'grapheme' }).segment(s)].map(x => x.segment); } catch (e) { } return Array.from(s).filter(c => !/[\u200d\ufe0f]/.test(c)); };
 
 // ======================= HAFIZA ZİNCİRİ =======================
@@ -243,7 +264,7 @@ const simon = {
       gs.flash = { c, who }; gs.fn++;
       if (gs.pos < gs.seq.length) {
         if (c !== gs.seq[gs.pos]) { gs.lost = who; gs.why = `${gs.pos + 1}. renk ${SIM_NAME[gs.seq[gs.pos]].toLocaleLowerCase('tr-TR')} olacaktı.`; ctx.award(other(who), 1, 'Hafıza galibiyeti'); ctx.win(other(who)); return gs; }
-        gs.pos++; gs.dead = now + SIM_TAP_MS;
+        gs.pos++; gs.dead = now + SIM_TAP_MS; if (gs.pos === gs.seq.length) gs.okN = (gs.okN || 0) + 1;
       } else {
         gs.seq.push(c); gs.best = gs.seq.length; gs.turn = other(who); gs.pos = 0; gs.pid++; gs.dead = now + simShowMs(gs.seq.length) + SIM_TAP_MS;
       }
@@ -257,9 +278,9 @@ const simon = {
     root._gs = gs;
     const my = gs.turn === v.me && !gs.lost;
     if (!root.querySelector('.sim') || root._lost !== gs.lost || root._st !== gs.started) {
-      root._lost = gs.lost; root._st = gs.started; root._pidShown = 0;
+      root._lost = gs.lost; root._st = gs.started; root._pidShown = 0; root._okN = gs.okN || 0;
       root.innerHTML = `<div class="sim-top"><span class="muted sm">Zincir</span><b class="sim-len" id="simLen">0</b><span class="timer" id="simT"></span></div>
-        <p class="turn" id="simTurn"></p>
+        <p class="turn" id="simTurn"></p><p class="sim-ok" id="simOk" aria-live="polite"></p>
         <div class="sim" role="group" aria-label="Renk kutuları">${SIM_COL.map((c, i) => `<button class="sim-b" data-c="${i}" style="--c:${c}" aria-label="${SIM_NAME[i]}"></button>`).join('')}</div>
         <div id="simEnd"></div>`;
       root.querySelectorAll('.sim-b').forEach(b => b.addEventListener('pointerdown', e => {
@@ -277,7 +298,7 @@ const simon = {
       end.querySelector('[data-start]').onclick = () => v.act({ k: 'start' });
     } else if (gs.lost) {
       tl.innerHTML = '';
-      end.innerHTML = `${result(v, other(gs.lost))}<p class="muted center-t">${v.local || gs.lost !== v.me ? `${N(v, gs.lost)} şaşırdı.` : 'Sırayı şaşırdın.'} ${esc(gs.why)} Zincir: <b>${gs.seq.length}</b></p><div class="center"><button class="btn pri" data-again>Yeniden oyna</button></div>`;
+      end.innerHTML = `${finalCard(v, other(gs.lost), { w: `Zincir ${gs.seq.length} renge ulaştı`, l: esc(gs.why) })}<div class="center"><button class="btn pri" data-again>Yeniden oyna</button></div>`;
       end.querySelector('[data-again]').onclick = () => v.act({ k: 'again' });
     } else {
       end.innerHTML = '';
@@ -288,6 +309,19 @@ const simon = {
         : my ? (need ? `Sırayı tekrarla: <b>${gs.pos}/${gs.seq.length}</b>` : 'Şimdi yeni bir renk ekle!') : `${N(v, gs.turn)} ${need ? `tekrarlıyor (${gs.pos}/${gs.seq.length})` : 'yeni renk ekliyor'}…`;
     }
     root.querySelector('.sim').classList.toggle('off', !my || !gs.started || !!gs.lost);
+    // sıra doğru tekrarlandı: herkese "Doğru!" göster, sonra renk ekleme adımı
+    if (gs.okN && root._okN !== gs.okN) {
+      root._okN = gs.okN;
+      if (!gs.lost) {
+        const ok = root.querySelector('#simOk'), sm = root.querySelector('.sim');
+        ok.innerHTML = `✓ ${my || v.local ? 'Doğru bildin!' : `${N(v, gs.turn)} doğru bildi!`} <span>${my || v.local ? 'Şimdi yeni bir renk ekle' : 'Şimdi yeni renk ekliyor'}</span>`;
+        ok.classList.remove('show'); void ok.offsetWidth; ok.classList.add('show');
+        sm.classList.remove('good'); void sm.offsetWidth; sm.classList.add('good');
+        setTimeout(() => { tone(660, 120); setTimeout(() => tone(880, 160), 120); }, 250);
+        clearTimeout(root._okT); root._okT = setTimeout(() => { ok.classList.remove('show'); sm.classList.remove('good'); }, 2200);
+      }
+    }
+    if (root._pidShown !== gs.pid) { const ok = root.querySelector('#simOk'); if (ok) ok.classList.remove('show'); }
     // yeni sıra geldiğinde (pid değişince) tüm zincir herkese bir kez oynatılır
     if (gs.started && !gs.lost && gs.seq.length && root._pidShown !== gs.pid) { root._pidShown = gs.pid; simPlay(root, gs.seq.slice()); }
     // karşı tarafın dokunuşlarını canlı göster
@@ -318,43 +352,48 @@ function simPlay(root, seq) {
 // ======================= TAM ZAMANINDA =======================
 const TZ_WIN = 5, TZ_MIN = 1000, TZ_MAX = 20000;
 const tzTarget = prev => { let t; let k = 0; do { t = Math.round((TZ_MIN + Math.random() * (TZ_MAX - TZ_MIN)) / 10) * 10; k++; } while (k < 30 && prev.some(p => Math.abs(p - t) < 1800)); return t; };
+const offTxt = d => d === 0 ? 'tam isabet!' : `${sec(Math.abs(d))} sn ${d < 0 ? 'erken' : 'geç'}`;
 const timer = {
   id: 'timer', name: 'Tam Zamanında', desc: 'Ekranda bir süre çıkar, örneğin 7,43 saniye. Sayaç gizli; tam o anda durdurmaya çalış. 5 turu alan kazanır.',
-  init: () => { const t = tzTarget([]); return { round: 1, target: t, prev: [t], res: { h: null, g: null }, pts: { h: 0, g: 0 }, last: null, done: null }; },
-  seat: gs => gs.done ? null : gs.res.h == null ? 'h' : gs.res.g == null ? 'g' : null, secret: () => true,
+  init: () => { const t = tzTarget([]); return { round: 1, target: t, prev: [t], res: { h: null, g: null }, pts: { h: 0, g: 0 }, last: null, show: false, done: null }; },
+  seat: gs => gs.done || gs.show ? null : gs.res.h == null ? 'h' : gs.res.g == null ? 'g' : null, secret: gs => !gs.show,
   reduce(gs, a, who, ctx) {
-    if (a.k === 'time' && !gs.done && gs.res[who] == null && a.r === gs.round) {
+    if (a.k === 'time' && !gs.done && !gs.show && gs.res[who] == null && a.r === gs.round) {
       gs.res[who] = Math.max(0, Math.min(120000, Math.round(+a.t || 0)));
       if (gs.res.h != null && gs.res.g != null) {
         const dh = Math.abs(gs.res.h - gs.target), dg = Math.abs(gs.res.g - gs.target);
         const w = dh === dg ? null : dh < dg ? 'h' : 'g';
         if (w) gs.pts[w]++;
-        gs.last = { target: gs.target, res: { ...gs.res }, w, round: gs.round };
+        gs.last = { target: gs.target, res: { ...gs.res }, w, round: gs.round }; gs.show = true;
         for (const p of ['h', 'g']) if (Math.abs(gs.res[p] - gs.target) <= 50) ctx.cheer(p, 'Tam isabet!');
         if (w && gs.pts[w] >= TZ_WIN) { gs.done = w; ctx.award(w, 1, 'Zamanlama galibiyeti'); ctx.win(w); }
-        else { gs.round++; gs.target = tzTarget(gs.prev); gs.prev = gs.prev.concat(gs.target).slice(-4); gs.res = { h: null, g: null }; }
       }
     }
+    else if (a.k === 'next' && gs.show && !gs.done) { gs.show = false; gs.round++; gs.target = tzTarget(gs.prev); gs.prev = gs.prev.concat(gs.target).slice(-4); gs.res = { h: null, g: null }; }
     else if (a.k === 'again' && gs.done) return timer.init();
     return gs;
   },
   view(root, gs, v) {
     const L = gs.last, me = v.me;
-    const run = root._run && root._run.round === gs.round && root._run.who === me && !gs.done && gs.res[me] == null ? root._run : null;
-    const key = [gs.round, gs.done, gs.res.h, gs.res.g, me, !!run].join('|');
+    const run = root._run && root._run.round === gs.round && root._run.who === me && !gs.show && gs.res[me] == null ? root._run : null;
+    const key = [gs.round, gs.show, gs.done, gs.res.h, gs.res.g, me, !!run].join('|');
     if (root._k === key) return; root._k = key;
-    const lastBox = L ? `<div class="tz-last ${root._shownR !== L.round ? 'enter' : ''}"><small>${L.round}. tur · hedef <b>${sec(L.target)} sn</b></small>
-        <div class="tz-res">${['h', 'g'].map(p => { const d = L.res[p] - L.target; return `<div class="${L.w === p ? 'win' : ''}"><span>${N(v, p)}</span><b>${sec(L.res[p])} sn</b><em>${d === 0 ? 'tam isabet!' : (d > 0 ? '+' : '−') + sec(Math.abs(d))}</em></div>`; }).join('')}</div>
-        <p class="sm center-t">${L.w ? `Turu ${you(v, L.w) ? 'sen' : N(v, L.w)} aldı` : 'Bu tur berabere'}</p></div>` : '';
-    if (L) root._shownR = L.round;
-    if (gs.done) { root.innerHTML = `${scoreRow(v, gs.pts, `ilk ${TZ_WIN} turu alan kazanır`)}${lastBox}${result(v, gs.done)}<div class="center"><button class="btn pri" data-again>Yeniden oyna</button></div>`; root.querySelector('[data-again]').onclick = () => v.act({ k: 'again' }); return; }
+    const head = scoreRow(v, gs.pts, `ilk ${TZ_WIN} turu alan kazanır`);
+    if (gs.show && L) {
+      const w = L.w, l = w && other(w), tgt = `<p class="rc-tgt">Hedef: <b>${sec(L.target)} sn</b></p>`;
+      const sub = p => `${sec(L.res[p])} sn · ${offTxt(L.res[p] - L.target)}`;
+      if (gs.done) { root.innerHTML = `${head}${tgt}${finalCard(v, gs.done, { w: `${gs.pts[gs.done]} – ${gs.pts[other(gs.done)]}` })}<div class="center"><button class="btn pri" data-again>Yeniden oyna</button></div>`; root.querySelector('[data-again]').onclick = () => v.act({ k: 'again' }); return; }
+      root.innerHTML = `${head}${tgt}${w ? roundCard(v, w, { w: sub(w), l: sub(l) }) : roundCard(v, null, { d: `İkiniz de ${sec(Math.abs(L.res.h - L.target))} sn uzaktaydınız.` })}
+        <div class="center"><button class="btn pri big" data-next>${gs.round + 1}. tura başla</button></div>`;
+      root.querySelector('[data-next]').onclick = () => v.act({ k: 'next' });
+      return;
+    }
     const mineDone = gs.res[me] != null;
-    root.innerHTML = `${scoreRow(v, gs.pts, `ilk ${TZ_WIN} turu alan kazanır`)}
+    root.innerHTML = `${head}
       <div class="tz-target"><small>${gs.round}. tur · hedef süre</small><b>${sec(gs.target)}<i> sn</i></b></div>
-      ${mineDone ? `<p class="turn">${v.local ? '' : `Senin süren kaydedildi. ${N(v, v.other)} bekleniyor…`}</p>` :
+      ${mineDone ? `<p class="turn">${v.local ? '' : `Süren kaydedildi. ${N(v, v.other)} bekleniyor…`}</p>` :
         `<div class="center"><button class="tz-btn ${run ? 'run' : ''}" data-tz>${run ? '<b>DUR</b><small>içinden say…</small>' : '<b>BAŞLA</b><small>sonra tam zamanında durdur</small>'}</button></div>
-         <p class="muted sm center-t">${v.local ? `Sıra ${esc(loc(v.name(me)))}. ` : ''}Sayaç gizli; ${sec(gs.target)} saniye geçtiğini düşündüğün anda dur.</p>`}
-      ${lastBox}`;
+         <p class="muted sm center-t">${v.local ? `Sıra ${esc(loc(v.name(me)))}. ` : ''}Sayaç gizli; ${sec(gs.target)} saniye geçtiğini düşündüğün anda dur.</p>`}`;
     const b = root.querySelector('[data-tz]');
     if (b) b.addEventListener('pointerdown', e => {
       e.preventDefault();
@@ -379,43 +418,46 @@ function parseGuess(s) {
 const tuNum = n => fmtNum(n, 3);
 const guess = {
   id: 'guess', name: 'Tahmin Ustası', desc: 'Sayısal bir soru gelir; ikiniz de gizlice tahmin yazın. Gerçeğe en yakın olan turu alır, 5 turu alan kazanır.',
-  init: (used = []) => { const q = tuPick(used); return { q, used: used.concat(q).slice(-90), res: { h: null, g: null }, pts: { h: 0, g: 0 }, last: null, round: 1, done: null }; },
-  seat: gs => gs.done ? null : gs.res.h == null ? 'h' : gs.res.g == null ? 'g' : null, secret: () => true,
+  init: (used = []) => { const q = tuPick(used); return { q, used: used.concat(q).slice(-90), res: { h: null, g: null }, pts: { h: 0, g: 0 }, last: null, round: 1, show: false, done: null }; },
+  seat: gs => gs.done || gs.show ? null : gs.res.h == null ? 'h' : gs.res.g == null ? 'g' : null, secret: gs => !gs.show,
   reduce(gs, a, who, ctx) {
-    if (a.k === 'est' && !gs.done && gs.res[who] == null && a.r === gs.round) {
+    if (a.k === 'est' && !gs.done && !gs.show && gs.res[who] == null && a.r === gs.round) {
       const n = parseGuess(a.n); if (!isFinite(n) || n < 0 || n > 1e12) return gs;
       gs.res[who] = n;
       if (gs.res.h != null && gs.res.g != null) {
         const ans = TAHMIN[gs.q][1], dh = Math.abs(gs.res.h - ans), dg = Math.abs(gs.res.g - ans);
         const w = dh === dg ? null : dh < dg ? 'h' : 'g';
         if (w) gs.pts[w]++;
-        gs.last = { q: gs.q, res: { ...gs.res }, w, round: gs.round };
+        gs.last = { q: gs.q, res: { ...gs.res }, w, round: gs.round }; gs.show = true;
         for (const p of ['h', 'g']) if (Math.abs(gs.res[p] - ans) <= Math.abs(ans) * 0.05) ctx.cheer(p, 'Tam isabet!');
         if (w && gs.pts[w] >= TU_WIN) { gs.done = w; ctx.award(w, 1, 'Tahmin galibiyeti'); ctx.win(w); }
-        else { gs.round++; gs.q = tuPick(gs.used); gs.used = gs.used.concat(gs.q).slice(-90); gs.res = { h: null, g: null }; }
       }
     }
+    else if (a.k === 'next' && gs.show && !gs.done) { gs.show = false; gs.round++; gs.q = tuPick(gs.used); gs.used = gs.used.concat(gs.q).slice(-90); gs.res = { h: null, g: null }; }
     else if (a.k === 'again' && gs.done) return guess.init(gs.used);
     return gs;
   },
   view(root, gs, v) {
-    const me = v.me, L = gs.last, key = [gs.round, gs.done, gs.res.h, gs.res.g, me].join('|');
+    const me = v.me, L = gs.last, key = [gs.round, gs.show, gs.done, gs.res.h, gs.res.g, me].join('|');
     if (root._k === key) return; root._k = key;
     const unit = u => u && u !== '.' ? ` ${esc(u)}` : '';
-    const lastBox = L ? (() => { const [q, ans, u, note] = TAHMIN[L.q]; return `<div class="tu-last ${root._shownR !== L.round ? 'enter' : ''}"><small>${L.round}. tur</small><p class="tu-q sm">${esc(q)}</p>
-        <div class="tu-ans"><small>Doğru cevap</small><b>${tuNum(ans)}${unit(u)}</b></div>
-        <div class="tz-res">${['h', 'g'].map(p => `<div class="${L.w === p ? 'win' : ''}"><span>${N(v, p)}</span><b>${tuNum(L.res[p])}${unit(u)}</b><em>${L.res[p] === ans ? 'tam isabet!' : 'fark ' + tuNum(Math.abs(L.res[p] - ans))}</em></div>`).join('')}</div>
-        <p class="sm center-t">${L.w ? `Turu ${you(v, L.w) ? 'sen' : N(v, L.w)} aldı` : 'Bu tur berabere'}</p>
-        ${note ? `<p class="tu-note">💡 ${esc(note)}</p>` : ''}</div>`; })() : '';
-    if (L) root._shownR = L.round;
-    if (gs.done) { root.innerHTML = `${scoreRow(v, gs.pts, `ilk ${TU_WIN} turu alan kazanır`)}${lastBox}${result(v, gs.done)}<div class="center"><button class="btn pri" data-again>Yeni oyun</button></div>`; root.querySelector('[data-again]').onclick = () => v.act({ k: 'again' }); return; }
+    const head = scoreRow(v, gs.pts, `ilk ${TU_WIN} turu alan kazanır`);
+    if (gs.show && L) {
+      const [q, ans, u, note] = TAHMIN[L.q], w = L.w, l = w && other(w);
+      const sub = p => `tahmin ${tuNum(L.res[p])}${unit(u)}`;
+      const top = `<div class="tu-card"><p class="tu-q sm">${esc(q)}</p><div class="tu-ans"><small>Doğru cevap</small><b>${tuNum(ans)}${unit(u)}</b></div>${note ? `<p class="tu-note">💡 ${esc(note)}</p>` : ''}</div>`;
+      if (gs.done) { root.innerHTML = `${head}${top}${finalCard(v, gs.done, { w: `${gs.pts[gs.done]} – ${gs.pts[other(gs.done)]}` })}<div class="center"><button class="btn pri" data-again>Yeni oyun</button></div>`; root.querySelector('[data-again]').onclick = () => v.act({ k: 'again' }); return; }
+      root.innerHTML = `${head}${top}${w ? roundCard(v, w, { w: sub(w), l: sub(l) }) : roundCard(v, null, { d: 'İkiniz de aynı uzaklıktaydınız.' })}
+        <div class="center"><button class="btn pri big" data-next>${gs.round + 1}. soruya geç</button></div>`;
+      root.querySelector('[data-next]').onclick = () => v.act({ k: 'next' });
+      return;
+    }
     const [q, , u] = TAHMIN[gs.q], mineDone = gs.res[me] != null;
-    root.innerHTML = `${scoreRow(v, gs.pts, `ilk ${TU_WIN} turu alan kazanır`)}
+    root.innerHTML = `${head}
       <div class="tu-card enter"><small>${gs.round}. soru</small><p class="tu-q">${esc(q)}</p></div>
       ${mineDone ? `<p class="turn">${v.local ? '' : `Tahminin kaydedildi. ${N(v, v.other)} bekleniyor…`}</p>` :
         `<form class="tu-f"><label class="vh" for="tuIn">Tahminin</label><div class="tu-in"><input id="tuIn" inputmode="decimal" autocomplete="off" maxlength="18" placeholder="Tahminin">${u && u !== '.' ? `<span>${esc(u)}</span>` : ''}</div><button class="btn pri">Gönder</button></form>
-         <p class="muted sm center-t" id="tuPrev">${v.local ? `Sıra ${esc(loc(v.name(me)))}. ` : ''}Tahminini yaz; cevaplar ikiniz de yazınca açılır.</p>`}
-      ${lastBox}`;
+         <p class="muted sm center-t" id="tuPrev">${v.local ? `Sıra ${esc(loc(v.name(me)))}. ` : ''}Tahminini yaz; cevaplar ikiniz de yazınca açılır.</p>`}`;
     const f = root.querySelector('form');
     if (f) {
       const i = f.querySelector('input'), pv = root.querySelector('#tuPrev');
@@ -428,7 +470,7 @@ const guess = {
 
 export const GAMES2 = [tug, simon, timer, emoji, guess];
 export const RULES2 = [
-  ['Halat Çekme', 'mendili kendi çizgisine geçiren ya da süre sonunda kendi tarafında tutan 1 puan alır'],
+  ['Halat Çekme', 'her turda mendili kendi tarafına çeken turu alır; 5 turu ilk alan 1 puan alır'],
   ['Hafıza Zinciri, Tam Zamanında, Tahmin Ustası', 'maçı kazanana 1 puan'],
   ['Emoji Bilmece', '10 bulmacanın sonunda önde olan 1 puan alır (oyun içinde: bilen 1, ilk bilen +1)']
 ];

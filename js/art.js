@@ -39,7 +39,29 @@ export const ART = {
    <text x="30" y="52" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="26" fill="${L}">A</text></g>
    <g class="a-tiltr"><rect x="68" y="14" width="44" height="60" rx="12" fill="${S}" stroke="${P}" stroke-width="3"/>
    <text x="90" y="52" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="26" fill="${P}">B</text></g>
-   <circle cx="60" cy="44" r="11" fill="${Y}"/><text x="60" y="48.5" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="10" fill="${W}">ya da</text></svg>`
+   <circle cx="60" cy="44" r="11" fill="${Y}"/><text x="60" y="48.5" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="10" fill="${W}">ya da</text></svg>`,
+  tug: `<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="8" y="58" width="104" height="10" rx="5" fill="${V}"/>
+   <path d="M60 30v40" stroke="${Y}" stroke-width="3" stroke-dasharray="4 4"/>
+   <g class="a-tug"><path d="M24 46H96" stroke="#a16207" stroke-width="5" stroke-linecap="round"/>
+   <path d="M56 46l4 12 4-12z" fill="#ef4444"/>
+   <circle cx="20" cy="34" r="8" fill="${L}"/><path d="M20 42l-4 18M20 44l8 2" stroke="${L}" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="100" cy="34" r="8" fill="${P}"/><path d="M100 42l4 18M100 44l-8 2" stroke="${P}" stroke-width="5" stroke-linecap="round"/></g></svg>`,
+  simon: `<svg viewBox="0 0 120 90" aria-hidden="true"><g transform="translate(60 45)">
+   <path class="a-s1" d="M-4 -4V-38A34 34 0 0 0 -38 -4Z" fill="#ef4444"/><path class="a-s2" d="M4 -4V-38A34 34 0 0 1 38 -4Z" fill="#3b82f6"/>
+   <path class="a-s3" d="M4 4V38A34 34 0 0 0 38 4Z" fill="#22c55e"/><path class="a-s4" d="M-4 4V38A34 34 0 0 1 -38 4Z" fill="#f59e0b"/>
+   <circle r="11" fill="${W}"/><text y="4.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="${I}">12</text></g></svg>`,
+  timer: `<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="54" y="4" width="12" height="8" rx="3" fill="${P}"/>
+   <circle cx="60" cy="49" r="33" fill="${W}" stroke="${P}" stroke-width="5"/>
+   <circle cx="60" cy="49" r="26" fill="none" stroke="${S}" stroke-width="6"/>
+   <path class="a-sweep" d="M60 49V27" stroke="${L}" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="49" r="4" fill="${I}"/>
+   <text x="60" y="73" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="10" fill="${I}">7,43</text></svg>`,
+  emoji: `<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="14" width="100" height="54" rx="16" fill="${W}" stroke="${L}" stroke-width="3"/>
+   <path d="M30 66l-6 14 18-12z" fill="${W}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>
+   <text class="a-pop" x="32" y="50" text-anchor="middle" font-size="22">🚢</text><text class="a-pop2" x="60" y="50" text-anchor="middle" font-size="22">🧊</text><text class="a-pop3" x="88" y="50" text-anchor="middle" font-size="22">💔</text></svg>`,
+  guess: `<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="14" y="14" width="92" height="62" rx="14" fill="${W}" stroke="${Y}" stroke-width="3"/>
+   <text x="60" y="44" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="20" fill="${I}">6.000?</text>
+   <rect class="a-bar1" x="26" y="54" width="38" height="8" rx="4" fill="${L}"/><rect class="a-bar2" x="26" y="64" width="56" height="6" rx="3" fill="${P}"/>
+   <circle class="a-pop" cx="94" cy="24" r="9" fill="${Y}"/><text x="94" y="28" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="${W}">?</text></svg>`
 };
 
 /** Nasıl oynanır: kısa adımlar (ilk açılışta ve "?" düğmesinde gösterilir) */
@@ -50,7 +72,12 @@ export const HOWTO = {
   draw: ['Çizen, üç kelimeden birini seçer: kolay, orta ya da zor.', 'Kelimeyi çizer; diğeri ekrandaki çizimi görüp tahminini yazar. Yazı ve harf çizmek yok!', 'Bilinirse ikiniz de puan alırsınız. Zor kelime daha çok puan getirir.'],
   chain: ['Ekrandaki son kelimenin son harfiyle başlayan yeni bir kelime yazın.', 'Her kelime için 10 saniyeniz var; süre dolunca diğeri kazanır.', 'Kelime TDK sözlüğünde yoksa "İtiraz et" ile geçersiz saydırabilirsiniz.'],
   about: ['Sorular sırayla ikinizden biri hakkındadır.', 'Soru kimin hakkındaysa o kendi gerçek cevabını gizlice seçer; diğeri onun ne seçtiğini tahmin eder.', 'Cevaplar aynı anda açılır. Doğru tahmin puan getirir; oyun sonunda kim kimi daha iyi tanıyor görürsünüz.'],
-  wyr: ['Ekranda iki seçenek çıkar: "Hangisini seçerdin?"', 'İkiniz de kendi tercihinizi gizlice seçin; cevaplar aynı anda açılır.', 'Aynı şeyi seçerseniz ikiniz de puan alırsınız. Uyum oranınız ekranın üstünde görünür.']
+  wyr: ['Ekranda iki seçenek çıkar: "Hangisini seçerdin?"', 'İkiniz de kendi tercihinizi gizlice seçin; cevaplar aynı anda açılır.', 'Aynı şeyi seçerseniz ikiniz de puan alırsınız. Uyum oranınız ekranın üstünde görünür.'],
+  tug: ['İkiniz de "Hazırım" deyince 3-2-1 geri sayım başlar.', '10 saniye boyunca "ÇEK!" düğmesine olabildiğince hızlı dokun; birden fazla parmak da olur.', 'Mendili kendi çizgine geçirirsen anında kazanırsın; süre bitince mendil kimin tarafındaysa o kazanır.'],
+  simon: ['Başlayan oyuncu bir renge dokunur.', 'Sırası gelen, önce ekranda oynatılan renk sırasını aynen tekrarlar, sonra sonuna bir renk ekler.', 'Sırayı ilk şaşıran ya da süresini dolduran kaybeder. Kutular hep aynı boyutta kalır; sadece zincir uzar.'],
+  timer: ['Her turda ekranda bir hedef süre çıkar, örneğin 7,43 saniye.', '"Başla"ya bas, sayaç gizlidir; o kadar süre geçtiğini düşündüğün anda "Dur"a bas.', 'Hedefe en yakın olan turu alır. 5 turu ilk alan kazanır.'],
+  emoji: ['Emojiler bir film, dizi, yemek, yer, deyim ya da atasözünü anlatır; kategori üstte yazar.', 'İkiniz de aynı anda tahmin yazarsınız. Bilen 1 puan, ilk bilen +1 puan alır. Süre yarılanınca harf ipucu açılır.', '10 bulmaca kolaydan zora gider; sonunda önde olan kazanır.'],
+  guess: ['Sayısal bir soru gelir: "Yetişkin bir Afrika filinin ortalama ağırlığı kaç kg?" gibi.', 'İkiniz de gizlice tahmininizi yazın; cevaplar birlikte açılır.', 'Gerçeğe en yakın olan turu alır, 5 turu alan kazanır. Her cevapta ilginç bir bilgi notu çıkar.']
 };
 
 /** Kalp logosu */

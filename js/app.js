@@ -88,7 +88,7 @@ function endSess(nav = true) { leaving = nav; store.set('oturum', null); }
 setInterval(() => { if (!isHost() || !L || !L.game) return; const g = G(L.game); if (g.tick && g.tick(L.gs, Date.now())) dispatch({ k: 'tick' }, 'h'); }, 400);
 
 // ---------- eylem ----------
-function act(a) { if (LOCAL) dispatch(a, me); else if (me === 'h') dispatch(a, 'h'); else N.send('act', { a }, { queue: true }); }
+function act(a) { if (LOCAL) { const as = a.as === 'h' || a.as === 'g' ? a.as : me; if ('as' in a) { a = { ...a }; delete a.as; } dispatch(a, as); return; } else if (me === 'h') dispatch(a, 'h'); else N.send('act', { a }, { queue: true }); }
 
 // ---------- mesajlar ----------
 N.on('hello', m => {

@@ -5,6 +5,7 @@
 import { WORDS, WORDS_BY, LEVELS, ABOUT, ABOUT_CATS, WYR, WYR_CATS } from './data.js';
 import { loc, gen, acc } from './tr.js';
 import { loadDict, inDict } from './dict.js';
+import { GAMES2, RULES2 } from './games2.js';
 loadDict();
 
 // Rozetler: oyun içinde kazanılır, cihazda kalıcı saklanır.
@@ -424,11 +425,11 @@ const wyr = {
   }
 };
 
-export const GAMES = [xox, c4, rps, draw, chain, about, wyr];
-export const GROUPS = [['Klasik oyunlar', ['xox', 'c4', 'rps']], ['Çizim ve kelime', ['draw', 'chain']], ['Çift soruları', ['about', 'wyr']]];
+export const GAMES = [xox, c4, rps, draw, chain, about, wyr, ...GAMES2];
+export const GROUPS = [['Klasik oyunlar', ['xox', 'c4', 'rps']], ['Hız ve hafıza', ['tug', 'simon', 'timer']], ['Çizim, kelime ve bilgi', ['draw', 'chain', 'emoji', 'guess']], ['Çift soruları', ['about', 'wyr']]];
 export const RULES = [
   ['XOX, Dört Bağlantı, Taş Kağıt Makas', 'kazanana 1 puan'],
   ['Çiz & Tahmin', 'bilinirse tahmin eden ve çizen kelimenin zorluğu kadar puan alır (kolay 1, orta 2, zor 3); ilk 20 saniyede bilinirse +1 hız bonusu'],
   ['Kelime Zinciri', 'süresi dolan kaybeder, diğeri 1 puan alır'],
   ['Beni Ne Kadar Tanıyorsun?', 'doğru tahmin 1, 3 ve üstü doğru seride her doğruya +1, %80 ve üstü tanımaya +3'],
-  ['Hangisini Seçerdin?', 'aynı seçimde ikinize 1, uyum serisinde +1']];
+  ['Hangisini Seçerdin?', 'aynı seçimde ikinize 1, uyum serisinde +1'], ...RULES2];

@@ -11,6 +11,11 @@
 - **Kelime Zinciri:** rakibinin süresi dolarsa kazanırsın, 1 puan
 - **Beni Ne Kadar Tanıyorsun?:** doğru tahmin 1, üst üste 3 ve daha fazla doğru her biri +1, %80 ve üzeri tanıma +3
 - **Hangisini Seçerdin?:** aynı seçim ikinize 1, uyum serisi +1
+- **Halat Çekme:** 10 saniye hızlı dokunma yarışı; mendili kendi çizgine geçiren ya da süre sonunda önde olan 1 puan
+- **Hafıza Zinciri:** renk sırasını tekrarla ve bir renk ekle; ilk şaşıran kaybeder, kazanan 1 puan
+- **Tam Zamanında:** 1–20 sn arası gizli sayaçla hedef süreyi tuttur; 5 turu alan 1 puan
+- **Emoji Bilmece:** kolaydan zora 10 emoji bulmacası; sonunda önde olan 1 puan
+- **Tahmin Ustası:** sayısal sorularda gerçeğe en yakın tahmin turu alır; 5 turu alan 1 puan
 - Puanlar cihazda birikir: 10 seviye ve 10 rozet.
 
 ## Nasıl oynanır

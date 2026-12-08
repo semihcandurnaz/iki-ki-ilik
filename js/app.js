@@ -297,12 +297,15 @@ async function createRoom(invite) {
   }
 }
 function inviteFriend(f) { if (!me) createRoom(f); }
+let joining = '';
 async function joinRoom(code) {
   code = String(code || '').trim().toUpperCase();
   if (code.length < 4) { err = 'Kodu kontrol et.'; return home(); }
+  if (joining === code) return;                         // aynı koda ikinci kez paralel katılma
+  joining = code; setTimeout(() => { if (joining === code) joining = ''; }, 16000);
   busy = true; err = ''; me = 'g'; L = null; screen = 'room'; render();
-  try { await N.join(code); } catch (e) { fail(e); return; }
-  busy = false; saveSess(true); render();
+  try { await N.join(code); } catch (e) { joining = ''; if (N.net.code === code) fail(e); return; }
+  joining = ''; busy = false; saveSess(true); render();
 }
 function fail(e) {
   endSess(false); N.leave(); busy = false; me = null; L = null; screen = 'home'; inviting = null;
@@ -394,8 +397,14 @@ const APP_PKG = 'com.semihcandurnaz.asgim';
 const IS_ANDROID = /android/i.test(navigator.userAgent);
 function codeFromUrl(u) { try { const x = new URL(u); return (x.searchParams.get('oda') || '').trim().toUpperCase(); } catch (e) { return ''; } }
 // uygulama içi: asgim://katil?oda=KOD ile açıldıysa doğrudan odaya gir
+let lastInvite = '', lastInviteT = 0;
 function openInvite(code) {
-  if (!code || me) return;
+  code = String(code || '').trim().toUpperCase(); if (!code) return;
+  // aynı davet hem getLaunchUrl hem appUrlOpen ile gelebilir: ikinci kez katılmaya çalışma
+  if (code === lastInvite && Date.now() - lastInviteT < 20000) return;
+  lastInvite = code; lastInviteT = Date.now();
+  if (me && N.net.code === code) return;              // zaten bu odadayız
+  if (me) { endSess(false); N.leave(); me = null; L = null; busy = false; }   // eski/ölü bir odadaysa bırak, yeni davete geç
   qsCode = code;
   if (myName()) joinRoom(code); else { screen = 'home'; err = ''; render(); const n = $('#nm'); if (n) n.focus(); }
 }

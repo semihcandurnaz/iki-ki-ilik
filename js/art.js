@@ -76,7 +76,7 @@ export const HOWTO = {
   tug: ['İkiniz de "Hazırım" deyince 3-2-1 geri sayım başlar.', '10 saniye boyunca "ÇEK!" düğmesine olabildiğince hızlı dokun; birden fazla parmak da olur.', 'Mendili kendi çizgine geçiren ya da süre bitince önde olan turu alır. 5 turu ilk alan kazanır.'],
   simon: ['Başlayan oyuncu bir renge dokunur.', 'Sırası gelen, önce ekranda oynatılan renk sırasını aynen tekrarlar; doğru bilince "Doğru!" çıkar ve sonuna bir renk ekler.', 'Sırayı ilk şaşıran ya da süresini dolduran kaybeder. Kutular hep aynı boyutta kalır; sadece zincir uzar.'],
   timer: ['Her turda ekranda bir hedef süre çıkar, örneğin 7,43 saniye.', '"Başla"ya bas, sayaç gizlidir; o kadar süre geçtiğini düşündüğün anda "Dur"a bas.', 'Tur bitince kimin kazandığı ve kaç saniye farkla kaybedildiği gösterilir; sonraki turu siz başlatırsınız. 5 turu ilk alan kazanır.'],
-  emoji: ['Emojiler bir film, dizi, yemek, yer, deyim ya da atasözünü anlatır; kategori üstte yazar.', 'İkiniz de aynı anda tahmin yazarsınız. Bilen 1 puan, ilk bilen +1 puan alır. Süre yarılanınca harf ipucu açılır.', '10 bulmaca kolaydan zora gider; sonunda önde olan kazanır.'],
+  emoji: ['Emojiler bir film, dizi, yemek, yer, deyim ya da atasözünü anlatır; kategori üstte yazar.', 'İkiniz de aynı anda tahmin yazarsınız. Bilen 1 puan, ilk bilen +1 puan alır. Sürenin sonuna doğru kelime ve harf sayısı ipucu açılır.', '10 bulmaca kolaydan zora gider; sonunda önde olan kazanır.'],
   guess: ['Sayısal bir soru gelir: "Yetişkin bir Afrika filinin ortalama ağırlığı kaç kg?" gibi.', 'İkiniz de gizlice tahmininizi yazın; cevaplar birlikte açılır.', 'Gerçeğe en yakın olan turu alır, 5 turu alan kazanır. Her cevapta ilginç bir bilgi notu çıkar.']
 };
 

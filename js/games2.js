@@ -229,7 +229,7 @@ const emoji = {
     const head = `${scoreRow(v, gs.pts, `Bulmaca ${Math.min(gs.i + 1, EMOJI_ROUNDS())}/${gs.list.length}`)}`;
     if (gs.done) { const dw = gs.done === 'draw' ? null : gs.done; root.innerHTML = `${head}${finalCard(v, dw, dw ? { w: `${gs.pts[dw]} – ${gs.pts[other(dw)]} puan` } : { d: `${gs.pts.h} – ${gs.pts.g} puan` })}<div class="center"><button class="btn pri" data-again>Yeni 10 bulmaca</button></div>`; root.querySelector('[data-again]').onclick = () => v.act({ k: 'again' }); return; }
     if (!gs.started) {
-      root.innerHTML = `${head}<div class="emo-card intro-c"><p class="emo-big">🎬🍝🌍</p><p>Her bulmacada emojiler bir şeyi anlatır: film, dizi, yemek, yer, deyim ya da atasözü. Kategori üstte yazar.</p><p class="muted sm">Bilen 1 puan, ilk bilen +1 puan alır. Süre yarılanınca ipucu açılır. Bulmacalar kolaydan zora gider.</p></div><div class="center"><button class="btn pri big" data-start>Başla</button></div>`;
+      root.innerHTML = `${head}<div class="emo-card intro-c"><p class="emo-big">🎬🍝🌍</p><p>Her bulmacada emojiler bir şeyi anlatır: film, dizi, yemek, yer, deyim ya da atasözü. Kategori üstte yazar.</p><p class="muted sm">Bilen 1 puan, ilk bilen +1 puan alır. Sürenin sonuna doğru küçük bir ipucu açılır. Bulmacalar kolaydan zora gider.</p></div><div class="center"><button class="btn pri big" data-start>Başla</button></div>`;
       root.querySelector('[data-start]').onclick = () => v.act({ k: 'start' }); return;
     }
     const me = seat, o = other(me);

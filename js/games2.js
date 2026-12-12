@@ -370,6 +370,7 @@ const timer = {
         const w = dh === dg ? null : dh < dg ? 'h' : 'g';
         if (w) gs.pts[w]++;
         gs.last = { target: gs.target, res: { ...gs.res }, w, round: gs.round }; gs.show = true;
+        gs.hist = (gs.hist || []).concat({ r: gs.round, t: gs.target, h: gs.res.h, g: gs.res.g, w });   // tur tur sonuçlar
         for (const p of ['h', 'g']) if (Math.abs(gs.res[p] - gs.target) <= 50) ctx.cheer(p, 'Tam isabet!');
         if (w && gs.pts[w] >= TZ_WIN) { gs.done = w; ctx.award(w, 1, 'Zamanlama galibiyeti'); ctx.win(w); }
       }
@@ -384,12 +385,18 @@ const timer = {
     const key = [gs.round, gs.show, gs.done, gs.res.h, gs.res.g, me, !!run].join('|');
     if (root._k === key) return; root._k = key;
     const head = scoreRow(v, gs.pts, `ilk ${TZ_WIN} turu alan kazanır`);
+    // geçmiş turlar: partner hızlıca "sonraki tur" dese de kim ne kadar şaştı görülsün
+    const hist = (gs.hist || []).slice().reverse();
+    const hp = v.local ? 'h' : me, op = other(hp);
+    const cellT = (rw, p) => { const d = rw[p] - rw.t; return `<span class="${rw.w === p ? 'tzh-w' : ''}">${d === 0 ? 'tam!' : `${sec(Math.abs(d))} ${d < 0 ? 'erken' : 'geç'}`}</span>`; };
+    const histHTML = hist.length ? `<div class="tz-hist"><div class="tzh-r tzh-head"><span>Tur</span><span>Hedef sn</span><span class="nm">${v.local ? esc(v.name(hp)) : "Sen"}</span><span class="nm">${esc(v.name(op))}</span></div>
+      ${hist.map(rw => `<div class="tzh-r"><span>${rw.r}.</span><span>${sec(rw.t)}</span>${cellT(rw, hp)}${cellT(rw, op)}</div>`).join('')}</div>` : '';
     if (gs.show && L) {
       const w = L.w, l = w && other(w), tgt = `<p class="rc-tgt">Hedef: <b>${sec(L.target)} sn</b></p>`;
       const sub = p => `${sec(L.res[p])} sn · ${offTxt(L.res[p] - L.target)}`;
-      if (gs.done) { root.innerHTML = `${head}${tgt}${finalCard(v, gs.done, { w: `${gs.pts[gs.done]} – ${gs.pts[other(gs.done)]}` })}<div class="center"><button class="btn pri" data-again>Yeniden oyna</button></div>`; root.querySelector('[data-again]').onclick = () => v.act({ k: 'again' }); return; }
+      if (gs.done) { root.innerHTML = `${head}${tgt}${finalCard(v, gs.done, { w: `${gs.pts[gs.done]} – ${gs.pts[other(gs.done)]}` })}<div class="center"><button class="btn pri" data-again>Yeniden oyna</button></div>${histHTML}`; root.querySelector('[data-again]').onclick = () => v.act({ k: 'again' }); return; }
       root.innerHTML = `${head}${tgt}${w ? roundCard(v, w, { w: sub(w), l: sub(l) }) : roundCard(v, null, { d: `İkiniz de ${sec(Math.abs(L.res.h - L.target))} sn uzaktaydınız.` })}
-        <div class="center"><button class="btn pri big" data-next>${gs.round + 1}. tura başla</button></div>`;
+        <div class="center"><button class="btn pri big" data-next>${gs.round + 1}. tura başla</button></div>${histHTML}`;
       root.querySelector('[data-next]').onclick = () => v.act({ k: 'next' });
       return;
     }
@@ -398,7 +405,7 @@ const timer = {
       <div class="tz-target"><small>${gs.round}. tur · hedef süre</small><b>${sec(gs.target)}<i> sn</i></b></div>
       ${mineDone ? `<p class="turn">${v.local ? '' : `Süren kaydedildi. ${N(v, v.other)} bekleniyor…`}</p>` :
         `<div class="center"><button class="tz-btn ${run ? 'run' : ''}" data-tz>${run ? '<b>DUR</b><small>içinden say…</small>' : '<b>BAŞLA</b><small>sonra tam zamanında durdur</small>'}</button></div>
-         <p class="muted sm center-t">${v.local ? `Sıra ${esc(loc(v.name(me)))}. ` : ''}Sayaç gizli; ${sec(gs.target)} saniye geçtiğini düşündüğün anda dur.</p>`}`;
+         <p class="muted sm center-t">${v.local ? `Sıra ${esc(loc(v.name(me)))}. ` : ''}Sayaç gizli; ${sec(gs.target)} saniye geçtiğini düşündüğün anda dur.</p>`}${run ? '' : histHTML}`;
     const b = root.querySelector('[data-tz]');
     if (b) b.addEventListener('pointerdown', e => {
       e.preventDefault();

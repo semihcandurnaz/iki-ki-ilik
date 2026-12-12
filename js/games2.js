@@ -151,14 +151,33 @@ const emoPick = used => { // 10 bulmaca: seviye 1,1,2,2,3,3,4,4,5,5 — kolaydan
   }
   return out;
 };
+// kelimeleri ayır (Türkçe harfler sadeleşir: ç→c, ı→i …)
+const words = s => trLow(s).split(/[^a-zçğıöşüâîû0-9]+/i).map(plain).filter(Boolean);
+const cpre = (a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; };
+// iki kelime "aynı" sayılır mı: küçük yazım hatası ya da ek farkı (sıvama/sıvamak, paçaları/paçayı, görmeden/görmedan)
+function wordOk(a, w) {
+  if (a === w) return true;
+  if (a.length <= 3) return a === w;
+  if (lev(a, w) <= (a.length >= 7 ? 2 : 1)) return true;
+  return a.length >= 5 && w.length >= 4 && cpre(a, w) >= 4;   // aynı kök, farklı ek
+}
+// uzun cevaplarda (deyim, atasözü, film adı) kelime kelime karşılaştır: kelimelerin çoğu doğruysa kabul
+function phraseOk(gw, aw) {
+  if (aw.length < 3 || gw.length > aw.length + 2) return false;
+  const used = new Set(); let hit = 0;
+  for (const a of aw) { const k = gw.findIndex((w, i) => !used.has(i) && wordOk(a, w)); if (k >= 0) { used.add(k); hit++; } }
+  return hit >= Math.ceil(aw.length * 0.8);
+}
 function emoMatch(guess, idx) {
   const g = plain(guess); if (!g) return 0;
+  const gw = words(guess);
   const [, ans, , , alts] = EMOJI[idx];
   let best = 9;
   for (const a of [ans, ...alts]) {
     const p = plain(a); if (g === p) return 2;
-    const tol = p.length >= 16 ? 3 : p.length >= 8 ? 2 : p.length >= 5 ? 1 : 0;
+    const tol = p.length >= 24 ? 4 : p.length >= 16 ? 3 : p.length >= 8 ? 2 : p.length >= 5 ? 1 : 0;
     const d = lev(g, p); if (d <= tol) return 2;
+    if (phraseOk(gw, words(a))) return 2;
     best = Math.min(best, d - tol);
   }
   return best <= 2 ? 1 : 0; // 1: çok yakın

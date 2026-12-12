@@ -412,9 +412,9 @@ const timer = {
     // geçmiş turlar: partner hızlıca "sonraki tur" dese de kim ne kadar şaştı görülsün
     const hist = (gs.hist || []).slice().reverse();
     const hp = v.local ? 'h' : me, op = other(hp);
-    const cellT = (rw, p) => { const d = rw[p] - rw.t; return `<span class="${rw.w === p ? 'tzh-w' : ''}">${d === 0 ? 'tam!' : `${sec(Math.abs(d))} ${d < 0 ? 'erken' : 'geç'}`}</span>`; };
+    const cellT = (rw, p) => { const d = rw[p] - rw.t; return `<span class="${rw.w === p ? 'tzh-w' : ''}">${d === 0 ? 'tam!' : `${d < 0 ? '−' : '+'}${sec(Math.abs(d))}`}</span>`; };
     const histHTML = hist.length ? `<div class="tz-hist"><div class="tzh-r tzh-head"><span>Tur</span><span>Hedef sn</span><span class="nm">${v.local ? esc(v.name(hp)) : "Sen"}</span><span class="nm">${esc(v.name(op))}</span></div>
-      ${hist.map(rw => `<div class="tzh-r"><span>${rw.r}.</span><span>${sec(rw.t)}</span>${cellT(rw, hp)}${cellT(rw, op)}</div>`).join('')}</div>` : '';
+      ${hist.map(rw => `<div class="tzh-r"><span>${rw.r}.</span><span>${sec(rw.t)}</span>${cellT(rw, hp)}${cellT(rw, op)}</div>`).join('')}<p class="tzh-note">− erken durdu · + geç durdu (saniye) · 🏆 turu alan</p></div>` : '';
     if (gs.show && L) {
       const w = L.w, l = w && other(w), tgt = `<p class="rc-tgt">Hedef: <b>${sec(L.target)} sn</b></p>`;
       const sub = p => `${sec(L.res[p])} sn · ${offTxt(L.res[p] - L.target)}`;

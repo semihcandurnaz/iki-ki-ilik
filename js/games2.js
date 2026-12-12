@@ -454,7 +454,7 @@ function parseGuess(s) {
 const tuNum = n => fmtNum(n, 3);
 const guess = {
   id: 'guess', name: 'Tahmin Ustası', desc: 'Sayısal bir soru gelir; ikiniz de gizlice tahmin yazın. Gerçeğe en yakın olan turu alır, 5 turu alan kazanır.',
-  init: (used = []) => { const q = tuPick(used); return { q, used: used.concat(q).slice(-90), res: { h: null, g: null }, pts: { h: 0, g: 0 }, last: null, round: 1, show: false, done: null }; },
+  init: (used = []) => { const q = tuPick(used); return { q, used: used.concat(q).slice(-180), res: { h: null, g: null }, pts: { h: 0, g: 0 }, last: null, round: 1, show: false, done: null }; },
   seat: gs => gs.done || gs.show ? null : gs.res.h == null ? 'h' : gs.res.g == null ? 'g' : null, secret: gs => !gs.show,
   reduce(gs, a, who, ctx) {
     if (a.k === 'est' && !gs.done && !gs.show && gs.res[who] == null && a.r === gs.round) {

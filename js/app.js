@@ -171,11 +171,28 @@ function shell(inner, { key = '' } = {}) {
   const k = key || screen; const enter = k !== lastScreen; lastScreen = k;
   const who = LOCAL ? `<div class="who"><span class="dot on"></span><span class="nm">${esc(name('h'))} & ${esc(name('g'))}</span><span class="code">Tek telefon</span></div>`
     : me ? `<div class="who"><span class="dot ${N.net.connected ? 'on' : ''}"></span><span class="nm">${L && L.names.g ? `${esc(name('h'))} & ${esc(name('g'))}` : me === 'g' ? 'Bağlanıyor' : 'Oda açık'}</span><span class="code">Oda ${esc(N.net.code)}</span></div>` : '';
-  app.innerHTML = `<header class="top"><a class="logo" href="${homeURL()}" aria-label="Ana sayfa">${LOGO}<span>Aşgım</span></a>${who}</header>
+  app.innerHTML = `<header class="top"><a class="logo" href="${homeURL()}" aria-label="Ana sayfa">${LOGO}<span>Aşgım</span></a><div class="top-r">${who}<button class="tema-b" id="temaB" aria-label="Tema: ${TEMA_AD[temaPick()]} (değiştir)" title="Tema: ${TEMA_AD[temaPick()]}">${TEMA_IC[temaPick()]}</button></div></header>
    <main class="wrap ${enter ? 'enter' : ''}">${inner}</main><footer class="foot">Aşgım · Yapımcı: <b>Semih Can Durnaz</b> · <a href="gizlilik.html" id="privL">Gizlilik</a></footer>`;
   if (me) { const lg = app.querySelector('.logo'); lg.onclick = e => { e.preventDefault(); leave(); }; }
   const pl = app.querySelector('#privL'); if (pl) pl.onclick = e => { e.preventDefault(); privacyModal(); };
+  const tb = app.querySelector('#temaB'); if (tb) tb.onclick = () => {
+    const nx = { oto: 'koyu', koyu: 'acik', acik: 'oto' }[temaPick()];
+    try { localStorage.setItem('asgim-tema', nx); } catch (e) {}
+    applyTema(); tb.textContent = TEMA_IC[nx]; tb.title = 'Tema: ' + TEMA_AD[nx]; tb.setAttribute('aria-label', 'Tema: ' + TEMA_AD[nx] + ' (değiştir)');
+    try { FX.toast && FX.toast('Tema: ' + TEMA_AD[nx]); } catch (e) {}
+  };
 }
+// ----- tema: otomatik (telefonun ayarı) / koyu / açık -----
+const TEMA_AD = { oto: 'Otomatik', koyu: 'Karanlık', acik: 'Aydınlık' }, TEMA_IC = { oto: '🌓', koyu: '🌙', acik: '☀️' };
+function temaPick() { try { return localStorage.getItem('asgim-tema') || 'oto'; } catch (e) { return 'oto'; } }
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+function applyTema() {
+  const t = temaPick(), dark = t === 'koyu' || (t === 'oto' && darkMQ.matches);
+  document.documentElement.dataset.tema = dark ? 'koyu' : 'acik';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#1a0f1f' : '#ec4899';
+}
+try { darkMQ.addEventListener('change', applyTema); } catch (e) {}
+applyTema();
 // Gizlilik metni sayfadan çıkmadan açılır (oyun ve bağlantı kopmaz)
 let privHTML = '';
 async function privacyModal() {

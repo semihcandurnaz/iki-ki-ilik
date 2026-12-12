@@ -9,7 +9,7 @@
    COLOUR  blush ground, ink, coral (oda sahibi) and saffron (katılan) as the two players
    TYPE    Nunito for headings and board marks, Inter for text
    LAYOUT  one centred column (max 760px); boards fill the width on phones */
-:root{color-scheme:only light;--bg:#fff0f6;--card:#ffffff;--soft:#fce7f3;--line:#f7d3e6;--ink:#3b1d3a;--mute:#8a6b87;
+:root{color-scheme:light;--bg:#fff0f6;--card:#ffffff;--soft:#fce7f3;--line:#f7d3e6;--ink:#3b1d3a;--mute:#8a6b87;
  --lila:#8b5cf6;--pembe:#ec4899;--h:var(--lila);--g:var(--pembe);--pri:#ec4899;--pri-d:#db2777;--ok:#16a34a;--on:#fff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -671,3 +671,48 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .emo-who>div.ok{background:#dcfce7}.emo-who span{font:900 22px Nunito,sans-serif}.emo-who .ok span{color:#15803d}.emo-who .no span{color:#b91c1c}
 .emo-who b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.emo-who small{color:var(--mute);font-weight:600}
 section.hero>h1{grid-column:2!important;grid-row:1;align-self:center}section.hero>.hero-logo{grid-row:1!important}
+
+/* ===== KARANLIK MOD =====
+   Pembe-lila kimliği korunur: zemin gece moru, kartlar biraz daha açık, yazılar açık renk.
+   Çiz & Tahmin tuvali beyaz kalır (siyah kalem görünsün diye). */
+:root[data-tema=koyu]{color-scheme:dark;--bg:#1a0f1f;--card:#29172f;--soft:#3a2242;--line:#4d2f55;--ink:#f8eaf4;--mute:#c3a6bf;
+ --lila:#a78bfa;--pembe:#f472b6;--pri:#ec4899;--pri-d:#f472b6;--ok:#22c55e;--on:#fff}
+[data-tema=koyu] .card{box-shadow:0 12px 32px -20px rgba(0,0,0,.7)}
+[data-tema=koyu] .banner{background:#4a3a0e;color:#fef3c7}
+[data-tema=koyu] .cell:not(:disabled):hover{background:#4c2a5e}
+[data-tema=koyu] .cell.wl,[data-tema=koyu] .cell.wl{background:#3b2a6b}
+[data-tema=koyu] .c4{background:#4c1d95}
+[data-tema=koyu] .slot{background:var(--bg);box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+[data-tema=koyu] .slot.ph{background:var(--h)}[data-tema=koyu] .slot.pg{background:var(--g)}
+[data-tema=koyu] .slot.wl{box-shadow:0 0 0 4px #fff inset,0 0 0 3px #fde68a}
+[data-tema=koyu] .canvas-wrap{border-color:#6d28d9}
+[data-tema=koyu] .wy:first-child{background:#2e2350}[data-tema=koyu] .wy:last-child{background:#3d1d33}
+[data-tema=koyu] .celeb,[data-tema=koyu] .celeb.k-lose{background:rgba(20,10,24,.7)}
+[data-tema=koyu] .celeb-in{box-shadow:0 20px 60px -20px rgba(0,0,0,.8)}
+[data-tema=koyu] .qcat{background:#3b2a5e;color:#c4b5fd}
+[data-tema=koyu] .wc{background:var(--card)}
+[data-tema=koyu] .wc.lv-kolay{border-color:#166534}[data-tema=koyu] .wc.lv-kolay small{color:#86efac}
+[data-tema=koyu] .wc.lv-orta{border-color:#854d0e}[data-tema=koyu] .wc.lv-orta small{color:#fcd34d}
+[data-tema=koyu] .wc.lv-zor{border-color:#991b1b}[data-tema=koyu] .wc.lv-zor small{color:#fca5a5}
+[data-tema=koyu] .bdg.got{background:linear-gradient(135deg,#3b2a5e,#4a1d3d)}
+[data-tema=koyu] .card.local{background:linear-gradient(135deg,#2a1b3d,#29172f)}
+[data-tema=koyu] body::before{background:#831843}[data-tema=koyu] body::after{background:#4c1d95}
+[data-tema=koyu] .splash{background:linear-gradient(160deg,#1a0f1f,#24123a)}
+[data-tema=koyu] .mycode,[data-tema=koyu] .explain{background:linear-gradient(135deg,#2e2350,#3d1d33)}
+[data-tema=koyu] .tu-card{background:linear-gradient(160deg,#3a2a12,#3d2f0e);border-color:#78591a}[data-tema=koyu] .tu-card small{color:#fcd34d}
+[data-tema=koyu] .fin{background:linear-gradient(160deg,#3a2412,#3d1d33);border-color:#78591a}
+[data-tema=koyu] .rc-w{background:linear-gradient(160deg,#3d3510,#3d1d33)}[data-tema=koyu] .rc-w small{color:#fde68a}
+[data-tema=koyu] #netbar{background:#3d3510;color:#fef3c7;border-color:#78591a}
+[data-tema=koyu] .peek.on{background:var(--ink);color:#1a0f1f}
+[data-tema=koyu] .ptpop.neg{color:#94a3b8}
+[data-tema=koyu] .gain em{color:#fcd34d}
+[data-tema=koyu] .note.warm{background:#3d3510;color:#fde68a}
+[data-tema=koyu] .emo-who>div.ok{background:#14532d}[data-tema=koyu] .emo-who .ok span{color:#86efac}[data-tema=koyu] .emo-who .no span{color:#fca5a5}
+[data-tema=koyu] .sim-ok{color:#86efac}
+[data-tema=koyu] .modal{background:rgba(0,0,0,.6)}[data-tema=koyu] .intro{background:rgba(0,0,0,.45)}
+[data-tema=koyu] .tabs button.on{box-shadow:0 2px 8px rgba(0,0,0,.5)}
+[data-tema=koyu] .emo-cat{box-shadow:0 2px 10px rgba(0,0,0,.4)}
+[data-tema=koyu] .st{background:#64748b}
+/* tema düğmesi (üst çubuk) */
+.tema-b{font:inherit;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:18px;padding:0;touch-action:manipulation}
+.top-r{display:flex;align-items:center;gap:10px}

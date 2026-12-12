@@ -182,6 +182,21 @@ function shell(inner, { key = '' } = {}) {
     try { FX.toast && FX.toast('Tema: ' + TEMA_AD[nx]); } catch (e) {}
   };
 }
+// ----- oyun bitince sonuç kartı ve "Yeni tur / Yeniden oyna" düğmesi ekranın altında kalmasın -----
+// Yeni bir sonuç belirince sayfa kendiliğinden, düğme görünecek kadar kaydırılır (zaten görünüyorsa kıpırdamaz).
+let endSeen = null;
+new MutationObserver(() => {
+  const b = document.querySelector('[data-again]');
+  if (!b) { endSeen = null; return; }
+  if (endSeen && endSeen.isConnected) return;
+  endSeen = b;
+  setTimeout(() => {
+    if (!b.isConnected) return;
+    const over = b.getBoundingClientRect().bottom - (innerHeight - 16);
+    if (over > 0) scrollBy({ top: over, behavior: 'smooth' });
+  }, 350);
+}).observe(document.body, { childList: true, subtree: true });
+
 // ----- tema: otomatik (telefonun ayarı) / koyu / açık -----
 const TEMA_AD = { oto: 'Otomatik', koyu: 'Karanlık', acik: 'Aydınlık' }, TEMA_IC = { oto: '🌓', koyu: '🌙', acik: '☀️' };
 function temaPick() { try { return localStorage.getItem('asgim-tema') || 'oto'; } catch (e) { return 'oto'; } }

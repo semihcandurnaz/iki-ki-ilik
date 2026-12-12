@@ -323,7 +323,12 @@ const simon = {
     }
     if (root._pidShown !== gs.pid) { const ok = root.querySelector('#simOk'); if (ok) ok.classList.remove('show'); }
     // yeni sıra geldiğinde (pid değişince) tüm zincir herkese bir kez oynatılır
-    if (gs.started && !gs.lost && gs.seq.length && root._pidShown !== gs.pid) { root._pidShown = gs.pid; simPlay(root, gs.seq.slice()); }
+    // rengi az önce ekleyen kişiye (kendi dokunuşunu zaten gördü) ve tek renklik zincirde tekrar oynatılmaz: aynı renk iki kez yanmasın
+    if (gs.started && !gs.lost && gs.seq.length && root._pidShown !== gs.pid) {
+      root._pidShown = gs.pid;
+      const justAdded = !v.local && gs.turn !== v.me;
+      if (!justAdded && !(v.local && gs.seq.length === 1)) simPlay(root, gs.seq.slice());
+    }
     // karşı tarafın dokunuşlarını canlı göster
     if (gs.flash && root._fn !== gs.fn) { root._fn = gs.fn; if (root._skipFn !== gs.fn && !root._playing) simLight(root, gs.flash.c); }
     clearInterval(root._tm); const t = root.querySelector('#simT');
@@ -346,7 +351,7 @@ function simPlay(root, seq) {
     if (i >= seq.length) { root._playing = false; root.querySelector('.sim')?.classList.remove('playing'); if (tl && tl.innerHTML.includes('izle')) tl.innerHTML = old; simon.view(root, root._gs, root._v); return; }
     simLight(root, seq[i++]); root._pt = setTimeout(go, step);
   };
-  root._pt = setTimeout(go, 600);
+  root._pt = setTimeout(go, 900);   // dokunuştan sonra kısa bir ara: tekrar oynatma ayrı görünsün
 }
 
 // ======================= TAM ZAMANINDA =======================

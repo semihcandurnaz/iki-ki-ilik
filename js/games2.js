@@ -141,7 +141,7 @@ function tugUpdate(root) {
 }
 
 // ======================= EMOJİ BİLMECE =======================
-const EMO_ROUNDS = 10, EMO_MS = [0, 60000, 60000, 70000, 80000, 90000], EMO_HINT = 0.5;
+const EMO_ROUNDS = 10, EMO_MS = [0, 60000, 60000, 70000, 80000, 90000], EMO_HINT = 0.4;   // sürenin son %40'ında ipucu
 const emoPick = used => { // 10 bulmaca: seviye 1,1,2,2,3,3,4,4,5,5 — kolaydan zora
   const out = [];
   for (const lv of [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]) {
@@ -182,7 +182,12 @@ function emoMatch(guess, idx) {
   }
   return best <= 2 ? 1 : 0; // 1: çok yakın
 }
-const emoHint = ans => ans.split(' ').map(w => [...w].map((c, i) => i === 0 ? c.toLocaleUpperCase('tr-TR') : '_').join(' ')).join('   ');
+// ipucu cevabı vermesin: kelime sayısı, her kelimenin harf sayısı ve yalnızca ilk kelimenin baş harfi
+const emoHint = ans => {
+  const ws = ans.split(' ');
+  const shape = ws.map((w, k) => [...w].map((c, i) => k === 0 && i === 0 ? c.toLocaleUpperCase('tr-TR') : '_').join(' ')).join('   ');
+  return `${ws.length} kelime · ${shape}`;
+};
 const emoji = {
   id: 'emoji', name: 'Emoji Bilmece', desc: 'Emojilerin anlattığı filmi, atasözünü, yemeği ya da yeri bul. Kolaydan zora 10 bulmaca.',
   init: (used = []) => { const list = emoPick(used); return { list, i: 0, endsAt: 0, solved: { h: false, g: false }, first: null, pass: { h: false, g: false }, pts: { h: 0, g: 0 }, reveal: false, msg: { h: '', g: '' }, tries: { h: 0, g: 0 }, done: null, used: used.concat(list).slice(-120), started: false }; },
